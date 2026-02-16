@@ -2059,6 +2059,30 @@
                 margin-top: 56px;
             }
         }
+        
+        /* Settings Panel Styling */
+        .card input[type="radio"]:checked + span {
+            color: var(--brand-primary);
+            font-weight: 600;
+        }
+        
+        .card input[type="radio"]:checked {
+            accent-color: var(--brand-primary);
+        }
+        
+        .card label:has(input[type="radio"]:checked) {
+            border-color: var(--brand-primary);
+            background: rgba(46, 74, 125, 0.05);
+        }
+        
+        .card label:has(input[type="checkbox"]:checked) {
+            border-color: var(--brand-accent);
+            background: rgba(61, 182, 198, 0.05);
+        }
+        
+        .card input[type="checkbox"]:checked {
+            accent-color: var(--brand-accent);
+        }
     </style>
 
     <!-- React and ReactDOM from CDN -->
@@ -2086,7 +2110,7 @@
 
             <div class="nav-section">
                 <div class="nav-title">SYSTEM</div>
-                <a href="#" class="nav-item">Settings</a>
+                <a href="#settings-section" class="nav-item" onclick="showSettings(); return true;">Settings</a>
             </div>
         </aside>
 
@@ -2209,6 +2233,66 @@
                 <button id="serotonin-assessment-button" onclick="toggleSerotoninAssessment()" style="background:linear-gradient(135deg,#00d4ff 0%,#0ea5e9 100%);color:white;border:none;padding:14px 28px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 6px rgba(0,0,0,0.1);transition:all 0.3s ease;margin:15px 0;display:block;width:100%;text-align:left;">🧬 Assess Serotonin Syndrome Risk (STRiC) <span class="assessment-toggle-arrow" style="float: right;">▶</span></button>
                 <div id="serotonin-assessment-results" class="assessment-results collapsed"></div>
             </div>
+            
+            <!-- SETTINGS PANEL -->
+            <div id="settings-section" class="card" style="margin-top: 32px; display: none;">
+                <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 16px; margin-bottom: 24px;">
+                    <h2 style="color: var(--brand-primary); font-size: 18px; font-weight: 600; margin: 0;">System Settings</h2>
+                    <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Configure calculation thresholds and display preferences</p>
+                </div>
+                
+                <!-- Effective Dose Threshold -->
+                <div style="margin-bottom: 32px;">
+                    <div style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px; letter-spacing: 0.02em;">
+                        EFFECTIVE DOSE THRESHOLD
+                    </div>
+                    <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5;">
+                        Minimum percent change required to display dose impact cards. Lower values increase sensitivity; higher values reduce noise.
+                    </div>
+                    <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 10px 16px; border: 2px solid var(--border-subtle); border-radius: 8px; transition: all 0.2s;">
+                            <input type="radio" name="doseThreshold" value="0.20" onchange="updateDoseThreshold(this.value)" style="width: 16px; height: 16px; cursor: pointer;">
+                            <span style="font-size: 14px; font-weight: 500;">20%</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 10px 16px; border: 2px solid var(--border-subtle); border-radius: 8px; transition: all 0.2s;">
+                            <input type="radio" name="doseThreshold" value="0.25" onchange="updateDoseThreshold(this.value)" checked style="width: 16px; height: 16px; cursor: pointer;">
+                            <span style="font-size: 14px; font-weight: 500;">25% <span style="color: var(--text-secondary); font-size: 12px; font-weight: 400;">(default)</span></span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 10px 16px; border: 2px solid var(--border-subtle); border-radius: 8px; transition: all 0.2s;">
+                            <input type="radio" name="doseThreshold" value="0.30" onchange="updateDoseThreshold(this.value)" style="width: 16px; height: 16px; cursor: pointer;">
+                            <span style="font-size: 14px; font-weight: 500;">30%</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Pharmacogenomics Modeling -->
+                <div style="margin-bottom: 32px;">
+                    <div style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px; letter-spacing: 0.02em;">
+                        PHARMACOGENOMICS MODELING
+                    </div>
+                    <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5;">
+                        Incorporate genotype-based metabolic adjustments using the Genotype Modifier panel. When disabled, calculations assume normal metabolizer phenotypes.
+                    </div>
+                    <label style="display: inline-flex; align-items: center; gap: 12px; cursor: pointer; padding: 12px 20px; border: 2px solid var(--border-subtle); border-radius: 8px; transition: all 0.2s;">
+                        <input type="checkbox" id="pgxToggle" onchange="updatePgxSetting(this.checked)" style="width: 18px; height: 18px; cursor: pointer;">
+                        <span style="font-size: 14px; font-weight: 500;" id="pgxLabel">Enable Pharmacogenomics</span>
+                    </label>
+                </div>
+                
+                <!-- Documentation Mode -->
+                <div style="margin-bottom: 0;">
+                    <div style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px; letter-spacing: 0.02em;">
+                        DOCUMENTATION MODE
+                    </div>
+                    <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5;">
+                        Generate a structured Clinical Documentation Summary suitable for copying into electronic health records. Does not alter calculations.
+                    </div>
+                    <label style="display: inline-flex; align-items: center; gap: 12px; cursor: pointer; padding: 12px 20px; border: 2px solid var(--border-subtle); border-radius: 8px; transition: all 0.2s;">
+                        <input type="checkbox" id="docModeToggle" onchange="updateDocMode(this.checked)" style="width: 18px; height: 18px; cursor: pointer;">
+                        <span style="font-size: 14px; font-weight: 500;" id="docModeLabel">Enable Documentation Mode</span>
+                    </label>
+                </div>
+            </div>
         </div>
         
         <div class="credibility-footer">
@@ -2226,6 +2310,53 @@
     </div><!-- end app -->
 
     <script>
+        // ═══════════════════════════════════════════════════════════
+        // GLOBAL SETTINGS - INITIALIZE FIRST (BEFORE ALL OTHER CODE)
+        // ═══════════════════════════════════════════════════════════
+        
+        console.log('🔧 Initializing CYP Settings...');
+        
+        // Initialize settings object immediately
+        window.CYP_SETTINGS = {
+            effectiveDoseThreshold: 0.25,  // Default: 25%
+            pgxEnabled: false,              // Default: OFF
+            documentationMode: false        // Default: OFF
+        };
+        
+        // Load settings from localStorage on startup
+        (function() {
+            try {
+                const saved = localStorage.getItem('cypnosis_settings_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    window.CYP_SETTINGS = {
+                        effectiveDoseThreshold: parsed.effectiveDoseThreshold ?? 0.25,
+                        pgxEnabled: parsed.pgxEnabled ?? false,
+                        documentationMode: parsed.documentationMode ?? false
+                    };
+                    // Sync PGx toggle with global state
+                    window.disablePGX = !window.CYP_SETTINGS.pgxEnabled;
+                    console.log('✓ Settings loaded from localStorage:', window.CYP_SETTINGS);
+                } else {
+                    console.log('✓ Using default settings:', window.CYP_SETTINGS);
+                }
+            } catch (e) {
+                console.warn('Failed to load settings:', e);
+            }
+        })();
+        
+        // Save settings to localStorage
+        function saveSettings() {
+            try {
+                localStorage.setItem('cypnosis_settings_v1', JSON.stringify(window.CYP_SETTINGS));
+                console.log('✓ Settings saved:', window.CYP_SETTINGS);
+            } catch (e) {
+                console.warn('Failed to save settings:', e);
+            }
+        }
+        
+        console.log('✓ Settings initialization complete');
+        
         // ═══════════════════════════════════════════════════════════
         // REACT COMPONENTS FOR PGx UI
         // ═══════════════════════════════════════════════════════════
@@ -6151,6 +6282,10 @@
             }
         };
         
+        // Make drugDatabase globally accessible for cross-script access
+        window.drugDatabase = drugDatabase;
+        console.log('✓ Drug database initialized with', Object.keys(drugDatabase).length, 'medications');
+        
         // ═══════════════════════════════════════════════════════════
         // PGx GENOTYPE MODELS (OPTIONAL MODULE)
         // ═══════════════════════════════════════════════════════════
@@ -7925,6 +8060,253 @@ render();
             
             return interactionMultipliers[enzyme][type][strength];
         }
+        
+        // ═══════════════════════════════════════════════════════════
+        // SETTINGS UPDATE FUNCTIONS
+        // ═══════════════════════════════════════════════════════════
+        
+        function updateDoseThreshold(value) {
+            if (!window.CYP_SETTINGS) {
+                console.error('Settings not initialized');
+                return;
+            }
+            window.CYP_SETTINGS.effectiveDoseThreshold = parseFloat(value);
+            saveSettings();
+            // Trigger recalculation to apply new threshold
+            if (typeof window.checkInteraction === 'function') {
+                window.checkInteraction();
+            }
+        }
+        
+        function updatePgxSetting(enabled) {
+            if (!window.CYP_SETTINGS) {
+                console.error('Settings not initialized');
+                return;
+            }
+            window.CYP_SETTINGS.pgxEnabled = enabled;
+            window.disablePGX = !enabled;
+            saveSettings();
+            // Update label
+            document.getElementById('pgxLabel').textContent = enabled ? 'Pharmacogenomics Enabled' : 'Enable Pharmacogenomics';
+            // Trigger recalculation
+            if (typeof window.checkInteraction === 'function') {
+                window.checkInteraction();
+            }
+        }
+        
+        function updateDocMode(enabled) {
+            if (!window.CYP_SETTINGS) {
+                console.error('Settings not initialized');
+                return;
+            }
+            window.CYP_SETTINGS.documentationMode = enabled;
+            saveSettings();
+            // Update label
+            document.getElementById('docModeLabel').textContent = enabled ? 'Documentation Mode Active' : 'Enable Documentation Mode';
+            // Trigger recalculation to show/hide documentation block
+            if (typeof window.checkInteraction === 'function') {
+                window.checkInteraction();
+            }
+        }
+        
+        // Initialize settings UI on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set radio button based on current threshold
+            // Defensive check: ensure settings object exists
+            if (!window.CYP_SETTINGS) {
+                console.warn('CYP_SETTINGS not initialized, using defaults');
+                return;
+            }
+            
+            const threshold = window.CYP_SETTINGS.effectiveDoseThreshold;
+            const thresholdValue = threshold.toFixed(2);
+            const radios = document.getElementsByName('doseThreshold');
+            for (let radio of radios) {
+                if (radio.value === thresholdValue) {
+                    radio.checked = true;
+                }
+            }
+            
+            // Set PGx checkbox
+            const pgxToggle = document.getElementById('pgxToggle');
+            if (pgxToggle) {
+                pgxToggle.checked = window.CYP_SETTINGS.pgxEnabled;
+                document.getElementById('pgxLabel').textContent = window.CYP_SETTINGS.pgxEnabled ? 'Pharmacogenomics Enabled' : 'Enable Pharmacogenomics';
+            }
+            
+            // Set Documentation Mode checkbox
+            const docModeToggle = document.getElementById('docModeToggle');
+            if (docModeToggle) {
+                docModeToggle.checked = window.CYP_SETTINGS.documentationMode;
+                document.getElementById('docModeLabel').textContent = window.CYP_SETTINGS.documentationMode ? 'Documentation Mode Active' : 'Enable Documentation Mode';
+            }
+        });
+
+        function generateClinicalDocumentation(drugs, allInteractions) {
+            let html = `
+                <div class="result-card" style="background: #f8fafc; border: 2px solid var(--brand-primary); margin-bottom: 24px;">
+                    <h3 style="color: var(--brand-primary); margin-bottom: 16px;">📄 Clinical Documentation Summary</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 20px; font-style: italic;">
+                        Structured summary suitable for electronic health record documentation
+                    </p>
+                    <div style="background: white; padding: 20px; border-radius: 8px; border: 1px solid #ddd; font-size: 13px; line-height: 1.8;">
+            `;
+            
+            // 1. REGIMEN REVIEWED
+            html += `<div style="margin-bottom: 20px;">`;
+            html += `<div style="font-weight: 600; color: var(--brand-primary); margin-bottom: 8px;">1. Regimen Reviewed</div>`;
+            const medList = drugs.map(d => capitalizeFirst(d.name)).join(', ');
+            html += `<div>The following medications were evaluated for pharmacokinetic and pharmacodynamic interactions: ${medList}.</div>`;
+            html += `</div>`;
+            
+            // 2. PHARMACOKINETIC FINDINGS
+            html += `<div style="margin-bottom: 20px;">`;
+            html += `<div style="font-weight: 600; color: var(--brand-primary); margin-bottom: 8px;">2. Pharmacokinetic Findings</div>`;
+            
+            // Defensive check: ensure settings object exists
+            const threshold = (window.CYP_SETTINGS?.effectiveDoseThreshold ?? 0.25) * 100;
+            let hasSignificantInteractions = false;
+            let pkFindings = [];
+            
+            allInteractions.forEach(pair => {
+                const drug1 = capitalizeFirst(pair.drug1.name);
+                const drug2 = capitalizeFirst(pair.drug2.name);
+                
+                // Check drug1 effect on drug2
+                if (pair.interactions.drug1OnDrug2.length > 0) {
+                    const doseCalc = calculateEffectiveDose(pair.drug2.dose, pair.interactions.drug1OnDrug2, pair.drug2.name);
+                    const percentChange = ((doseCalc.totalMultiplier - 1) * 100);
+                    
+                    if (Math.abs(percentChange) >= threshold) {
+                        hasSignificantInteractions = true;
+                        const direction = percentChange > 0 ? 'increase' : 'decrease';
+                        const enzymes = pair.interactions.drug1OnDrug2
+                            .filter(i => i.type === 'inhibitor' || i.type === 'inducer')
+                            .map(i => i.enzyme)
+                            .filter((v, i, a) => a.indexOf(v) === i)
+                            .join(', ');
+                        const mechanism = pair.interactions.drug1OnDrug2[0].type === 'inhibitor' ? 'inhibition' : 'induction';
+                        
+                        pkFindings.push(`Co-administration of ${drug1} and ${drug2} is expected to ${direction} ${drug2} exposure by approximately ${Math.abs(percentChange).toFixed(0)}% via ${enzymes} ${mechanism}. This ${Math.abs(percentChange) >= threshold ? 'exceeds' : 'does not exceed'} the selected dose-adjustment threshold of ${threshold}%.`);
+                    } else {
+                        pkFindings.push(`The estimated exposure change for ${drug2} (${Math.abs(percentChange).toFixed(0)}%) does not exceed the selected adjustment threshold (${threshold}%).`);
+                    }
+                }
+                
+                // Check drug2 effect on drug1
+                if (pair.interactions.drug2OnDrug1.length > 0) {
+                    const doseCalc = calculateEffectiveDose(pair.drug1.dose, pair.interactions.drug2OnDrug1, pair.drug1.name);
+                    const percentChange = ((doseCalc.totalMultiplier - 1) * 100);
+                    
+                    if (Math.abs(percentChange) >= threshold) {
+                        hasSignificantInteractions = true;
+                        const direction = percentChange > 0 ? 'increase' : 'decrease';
+                        const enzymes = pair.interactions.drug2OnDrug1
+                            .filter(i => i.type === 'inhibitor' || i.type === 'inducer')
+                            .map(i => i.enzyme)
+                            .filter((v, i, a) => a.indexOf(v) === i)
+                            .join(', ');
+                        const mechanism = pair.interactions.drug2OnDrug1[0].type === 'inhibitor' ? 'inhibition' : 'induction';
+                        
+                        pkFindings.push(`Co-administration of ${drug2} and ${drug1} is expected to ${direction} ${drug1} exposure by approximately ${Math.abs(percentChange).toFixed(0)}% via ${enzymes} ${mechanism}. This ${Math.abs(percentChange) >= threshold ? 'exceeds' : 'does not exceed'} the selected dose-adjustment threshold of ${threshold}%.`);
+                    } else {
+                        pkFindings.push(`The estimated exposure change for ${drug1} (${Math.abs(percentChange).toFixed(0)}%) does not exceed the selected adjustment threshold (${threshold}%).`);
+                    }
+                }
+            });
+            
+            if (pkFindings.length > 0) {
+                pkFindings.forEach(finding => {
+                    html += `<div style="margin-bottom: 8px;">${finding}</div>`;
+                });
+            } else {
+                html += `<div>No clinically significant pharmacokinetic interactions were identified based on the selected threshold.</div>`;
+            }
+            html += `</div>`;
+            
+            // 3. TRANSPORTER EFFECTS (if present)
+            const hasPgpInteractions = allInteractions.some(pair => 
+                pair.interactions.drug1OnDrug2.some(i => i.type === 'pgp-inhibitor' || i.type === 'pgp-inducer') ||
+                pair.interactions.drug2OnDrug1.some(i => i.type === 'pgp-inhibitor' || i.type === 'pgp-inducer')
+            );
+            
+            if (hasPgpInteractions) {
+                html += `<div style="margin-bottom: 20px;">`;
+                html += `<div style="font-weight: 600; color: var(--brand-primary); margin-bottom: 8px;">3. Transporter Effects</div>`;
+                html += `<div>P-glycoprotein inhibition may further increase central nervous system exposure. The estimated combined effect has been incorporated into the calculated exposure change.</div>`;
+                html += `</div>`;
+            }
+            
+            // 4. PHARMACOGENOMIC CONSIDERATIONS (if PGx enabled)
+            if (window.CYP_SETTINGS?.pgxEnabled && window.userGenotype && Object.keys(window.userGenotype).length > 0) {
+                html += `<div style="margin-bottom: 20px;">`;
+                html += `<div style="font-weight: 600; color: var(--brand-primary); margin-bottom: 8px;">4. Pharmacogenomic Considerations</div>`;
+                
+                const genotypeText = Object.entries(window.userGenotype)
+                    .map(([enzyme, phenotype]) => `${enzyme} (${phenotype})`)
+                    .join(', ');
+                
+                html += `<div>The patient's pharmacogenetic phenotypes (${genotypeText}) were incorporated into the exposure model.</div>`;
+                html += `</div>`;
+            }
+            
+            // 5. RISK DOMAIN SUMMARY
+            html += `<div style="margin-bottom: 20px;">`;
+            html += `<div style="font-weight: 600; color: var(--brand-primary); margin-bottom: 8px;">5. Risk Domain Summary</div>`;
+            
+            // Collect risk domains
+            const riskDomains = [];
+            let qtRisk = false;
+            let serotoninRisk = false;
+            let sedationRisk = false;
+            let anticholinergicRisk = false;
+            
+            // Only analyze if drugDatabase is available
+            if (window.drugDatabase) {
+                drugs.forEach(drug => {
+                    const drugData = window.drugDatabase[drug.name.toLowerCase()];
+                    if (drugData) {
+                        if (drugData.qtRisk && drugData.qtRisk !== 'Unknown') qtRisk = true;
+                        if (drugData.serotoninRisk && drugData.serotoninRisk > 0) serotoninRisk = true;
+                        if (drugData.sedationRisk && drugData.sedationRisk > 0) sedationRisk = true;
+                        if (drugData.arsScore && drugData.arsScore > 0) anticholinergicRisk = true;
+                    }
+                });
+            }
+            
+            if (qtRisk) riskDomains.push('cumulative QT liability');
+            if (serotoninRisk) riskDomains.push('increased serotonergic burden');
+            if (sedationRisk) riskDomains.push('additive sedative effects');
+            if (anticholinergicRisk) riskDomains.push('anticholinergic burden');
+            
+            if (riskDomains.length > 0) {
+                html += `<div>The regimen is associated with: ${riskDomains.join(', ')}.</div>`;
+            } else {
+                html += `<div>No major pharmacodynamic risk domains were identified for this regimen.</div>`;
+            }
+            html += `</div>`;
+            
+            // 6. CLINICAL CONSIDERATIONS
+            html += `<div style="margin-bottom: 0;">`;
+            html += `<div style="font-weight: 600; color: var(--brand-primary); margin-bottom: 8px;">6. Clinical Considerations</div>`;
+            html += `<div>Consider dose adjustment, monitoring for adverse effects, or selection of alternative therapy if clinically indicated.</div>`;
+            html += `</div>`;
+            
+            html += `    </div>
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function showSettings() {
+            const settingsSection = document.getElementById('settings-section');
+            if (settingsSection) {
+                settingsSection.style.display = 'block';
+                settingsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
 
         function checkInteraction() {
             console.log("✓ checkInteraction() called!");
@@ -8526,6 +8908,14 @@ render();
             // Add copy-paste-friendly dose comparison table
             if (drugsWithDoses.length > 0) {
                 html += `<div class="section-explanation" id="documentation">`;
+                
+                // ═══════════════════════════════════════════════════════════
+                // DOCUMENTATION MODE BLOCK
+                // ═══════════════════════════════════════════════════════════
+                if (window.CYP_SETTINGS?.documentationMode) {
+                    html += generateClinicalDocumentation(drugs, allInteractions);
+                }
+                
                 html += `
                     <div class="result-card">
                         <h3>📋 Dose Comparison for Chart Documentation</h3>
@@ -10147,6 +10537,26 @@ render();
             // Use totalMultiplier to determine direction
             const multiplier = doseCalc.totalMultiplier || 1;
             const percentChange = ((multiplier - 1) * 100);
+            
+            // ═══════════════════════════════════════════════════════════
+            // EFFECTIVE DOSE THRESHOLD HOOK
+            // ═══════════════════════════════════════════════════════════
+            // Defensive check: ensure settings object exists, fallback to 25% default
+            const threshold = (window.CYP_SETTINGS?.effectiveDoseThreshold ?? 0.25) * 100;
+            const exceedsThreshold = Math.abs(percentChange) >= threshold;
+            
+            // If change is below threshold, display as "NO CHANGE EXPECTED"
+            if (!exceedsThreshold) {
+                return `
+                    <div class="dose-impact-card dose-no-change">
+                        <div class="dose-impact-drug-name">${drugName}</div>
+                        <div class="dose-impact-value">${originalDose}</div>
+                        <div class="dose-impact-label">NO CHANGE EXPECTED</div>
+                        <div class="dose-impact-original" style="margin-top: 8px; font-size: 12px; color: #8b8fa3;">✓ ${originalDose} mg prescribed (change <${threshold}%)</div>
+                    </div>
+                `;
+            }
+            
             const changeClass = multiplier > 1.1 ? 'dose-increase' :
                                multiplier < 0.9 ? 'dose-decrease' : 'dose-no-change';
             
