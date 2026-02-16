@@ -2815,7 +2815,14 @@
                 pgpSensitivity: 1.0, // High BBB substrate - CNS efficacy affected by P-gp induction
                 arsScore: 3,
                 serotoninRisk: 9.5,
-                sedationRisk: 5.5
+                sedationRisk: 5.5,
+                pgx: {
+                    cyp2d6: {
+                        nonlinear_pk: true,
+                        strong_inhibitor: true,
+                        clinical_note: "Can phenoconvert normal metabolizer to functional poor metabolizer."
+                    }
+                }
             },
             bupropion: {
                 metabolizedBy: ['CYP2B6'],
@@ -2850,7 +2857,13 @@
                 serotoninRisk: 9,
                 sedationRisk: 2.5
                 },
-                arsScore: 1
+                arsScore: 1,
+                pgx: {
+                    cyp2d6: {
+                        label_includes_genotype_guidance: true,
+                        clinical_note: "Metabolism to ODV reduced in CYP2D6 poor metabolizers."
+                    }
+                }
             },
             duloxetine: {
                 metabolizedBy: ['CYP1A2', 'CYP2D6'],
@@ -2877,7 +2890,17 @@
                 arsScore: 1,
                 qtRisk: 'KR',
                 serotoninRisk: 8.5,
-                sedationRisk: 2
+                sedationRisk: 2,
+                pgx: {
+                    cyp2c19: {
+                        poor_metabolizer: {
+                            exposure_increase: "↑ plasma concentration",
+                            clinical_risk: "QT prolongation",
+                            max_recommended_dose_mg_per_day: 20,
+                            recommendation: "Do not exceed 20 mg/day in CYP2C19 poor metabolizers."
+                        }
+                    }
+                }
             },
             escitalopram: {
                 metabolizedBy: ['CYP2C19', 'CYP3A4'],
@@ -2891,7 +2914,16 @@
                 arsScore: 1,
                 qtRisk: 'KR',
                 serotoninRisk: 8.5,
-                sedationRisk: 2
+                sedationRisk: 2,
+                pgx: {
+                    cyp2c19: {
+                        poor_metabolizer: {
+                            exposure_increase: "↑ plasma concentration",
+                            clinical_note: "Exposure approximates higher dose in normal metabolizer.",
+                            recommendation: "Consider lower starting dose or slower titration."
+                        }
+                    }
+                }
             },
             mirtazapine: {
                 metabolizedBy: ['CYP1A2', 'CYP2D6', 'CYP3A4'],
@@ -2941,7 +2973,12 @@
                 pgpInducer: false,
                 arsScore: 1,
                 serotoninRisk: 9,
-                sedationRisk: 5.5
+                sedationRisk: 5.5,
+                pgx: {
+                    cyp2d6: {
+                        label_mentions_genotype: true
+                    }
+                }
             },
             levomilnacipran: {
                 metabolizedBy: ['CYP3A4'],
@@ -2976,7 +3013,13 @@
                 pgpInducer: false,
                 arsScore: 1,
                 serotoninRisk: 7.5,
-                sedationRisk: 1.5
+                sedationRisk: 1.5,
+                pgx: {
+                    cyp2d6: {
+                        dose_adjustment_required: true,
+                        recommendation: "Maximum recommended dose 10 mg/day in CYP2D6 poor metabolizers."
+                    }
+                }
             },
             phenelzine: {
                 metabolizedBy: [],
@@ -3032,7 +3075,15 @@
                 arsScore: 1,
                 qtRisk: 'CR',
                 serotoninRisk: 2.5,
-                sedationRisk: 1.5
+                sedationRisk: 1.5,
+                pgx: {
+                    cyp2d6: {
+                        poor_metabolizer: {
+                            dose_adjustment_required: true,
+                            recommendation: "Reduce dose per FDA labeling in CYP2D6 poor metabolizers."
+                        }
+                    }
+                }
             },
             quetiapine: {
                 metabolizedBy: ['CYP3A4'],
@@ -3088,7 +3139,13 @@
                 sedationRisk: 4.5
                 },
                 arsScore: 1,
-                qtRisk: 'PR'
+                qtRisk: 'PR',
+                pgx: {
+                    cyp2d6: {
+                        exposure_variability: true,
+                        clinical_note: "Active moiety exposure varies by CYP2D6 phenotype."
+                    }
+                }
             },
             olanzapine: {
                 metabolizedBy: ['CYP1A2', 'CYP2D6'],
@@ -3273,7 +3330,21 @@
                 pgpInducer: false,
                 arsScore: 0,
                 serotoninRisk: 2,
-                sedationRisk: 0.5
+                sedationRisk: 0.5,
+                pgx: {
+                    cyp2d6: {
+                        poor_metabolizer: {
+                            exposure_change: "Marked ↑ (multiple-fold increase)",
+                            half_life_prolonged: true,
+                            clinical_effect: "Greater side effect burden",
+                            recommendation: "Start lower and titrate cautiously."
+                        },
+                        strong_2d6_inhibitor_equivalent: {
+                            example: "Paroxetine",
+                            effect: "Phenoconversion to functional poor metabolizer"
+                        }
+                    }
+                }
             },
             amphetamine: {
                 metabolizedBy: [],
@@ -3867,7 +3938,14 @@
                         evidence: 'AED interaction database'
                     }
                 },
-                arsScore: 2
+                arsScore: 2,
+                pgx: {
+                    hla_b_1502: {
+                        boxed_warning: true,
+                        risk: "Stevens-Johnson Syndrome / TEN",
+                        recommendation: "Screen at-risk populations prior to initiation."
+                    }
+                }
             },
             phenytoin: {
                 metabolizedBy: ['CYP2C9', 'CYP2C19'],
@@ -5711,7 +5789,15 @@
                 pgpInducer: false,
                 arsScore: 1,
                 serotoninRisk: 2.5,
-                sedationRisk: 1.5
+                sedationRisk: 1.5,
+                pgx: {
+                    cyp2d6: {
+                        poor_metabolizer: {
+                            dose_adjustment_required: true,
+                            recommendation: "Reduce dose per FDA labeling."
+                        }
+                    }
+                }
             },
             asenapine: {
                 metabolizedBy: ['CYP1A2', 'UGT1A4'],
@@ -6025,7 +6111,16 @@
                 serotoninRisk: 5,
                 sedationRisk: 8
                 },
-                arsScore: 3
+                arsScore: 3,
+                pgx: {
+                    cyp2d6: {
+                        poor_metabolizer: {
+                            exposure_increase: "↑ parent TCA levels",
+                            clinical_risk: "Anticholinergic toxicity, QT risk",
+                            recommendation: "Consider 50% dose reduction and therapeutic drug monitoring."
+                        }
+                    }
+                }
             },
             nortriptyline: {
                 metabolizedBy: ['CYP2D6'],
@@ -6036,7 +6131,15 @@
                 pgpInducer: false,
                 arsScore: 3,
                 serotoninRisk: 4.5,
-                sedationRisk: 6
+                sedationRisk: 6,
+                pgx: {
+                    cyp2d6: {
+                        poor_metabolizer: {
+                            exposure_increase: "↑ plasma concentration",
+                            recommendation: "Consider 50% dose reduction; use TDM."
+                        }
+                    }
+                }
             },
             warfarin: {
                 metabolizedBy: ['CYP2C9'],
@@ -6285,6 +6388,25 @@
         // Make drugDatabase globally accessible for cross-script access
         window.drugDatabase = drugDatabase;
         console.log('✓ Drug database initialized with', Object.keys(drugDatabase).length, 'medications');
+        
+        // ═══════════════════════════════════════════════════════════
+        // PGX PHENOTYPE RULES - GLOBAL CONSTANTS
+        // ═══════════════════════════════════════════════════════════
+        
+        const PGX_PHENOTYPE_RULES = {
+            cyp2d6_activity_score: {
+                "0": "Poor Metabolizer",
+                "0.25-1": "Intermediate Metabolizer",
+                "1.25-2.25": "Normal Metabolizer",
+                ">2.25": "Ultrarapid Metabolizer"
+            },
+            phenoconversion: {
+                strong_cyp2d6_inhibitor: "Treat as functional poor metabolizer"
+            }
+        };
+        
+        // Make PGX rules globally accessible
+        window.PGX_PHENOTYPE_RULES = PGX_PHENOTYPE_RULES;
         
         // ═══════════════════════════════════════════════════════════
         // PGx GENOTYPE MODELS (OPTIONAL MODULE)
@@ -7308,13 +7430,23 @@
                 };
             }
             
-            // Safety: denominator should never be 0
-            if (denominator <= 0) denominator = 0.01;
+            // Safety guards for extreme scenarios
+            // Floor: prevent denominator from approaching zero (max multiplier = 20×)
+            if (denominator < 0.05) {
+                console.warn(`⚠️ FM calculation: Clearance severely reduced (${denominator.toFixed(3)}). Capping multiplier at 20×.`);
+                denominator = 0.05;
+            }
             
             const multiplier = 1 / denominator;
             
+            // Ceiling: cap at 20× for clinical safety
+            const cappedMultiplier = Math.min(multiplier, 20.0);
+            if (cappedMultiplier < multiplier) {
+                console.warn(`⚠️ FM calculation: Multiplier capped at 20× (calculated: ${multiplier.toFixed(1)}×)`);
+            }
+            
             return {
-                multiplier: multiplier,
+                multiplier: cappedMultiplier,
                 fmUsed: true,
                 enzymeContributions: contributions,
                 totalKnownFm: totalKnownFm,
@@ -8307,6 +8439,355 @@ render();
                 settingsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         }
+        
+        // ═══════════════════════════════════════════════════════════
+        // PGX EVALUATION ENGINE - FORMAL SPECIFICATION
+        // ═══════════════════════════════════════════════════════════
+        // Deterministic, non-breaking, auditable pharmacogenomic layer
+        // Structurally independent from PK interaction math
+        // ═══════════════════════════════════════════════════════════
+        
+        // Initialize PGx result object (Step 1)
+        window.__pgxResult = {
+            genotypeProvided: false,
+            intrinsicPhenotypes: {},      // Genotype-based enzyme phenotypes
+            functionalPhenotypes: {},     // After accounting for drug-induced changes
+            drugsEvaluated: [],
+            genotypeDrivenAdjustments: [],
+            phenoconversionFlags: [],
+            labelDoseCaps: [],
+            highRiskWarnings: []
+        };
+        
+        // Step 2: Phenotype Resolution Logic
+        function resolvePhenotypes(drugs, userGenotype) {
+            const intrinsic = {};
+            const functional = {};
+            
+            // Map activity scores to phenotypes (from PGX_PHENOTYPE_RULES)
+            const activityScoreToPhenotype = {
+                CYP2D6: {
+                    0: "Poor Metabolizer",
+                    0.5: "Intermediate Metabolizer",
+                    1.0: "Normal Metabolizer",
+                    1.5: "Normal Metabolizer",
+                    2.0: "Normal Metabolizer",
+                    2.5: "Ultrarapid Metabolizer",
+                    3.0: "Ultrarapid Metabolizer"
+                },
+                CYP2C19: {
+                    0: "Poor Metabolizer",
+                    0.5: "Intermediate Metabolizer",
+                    1.0: "Normal Metabolizer",
+                    1.5: "Rapid Metabolizer",
+                    2.0: "Rapid Metabolizer",
+                    2.5: "Ultrarapid Metabolizer"
+                }
+            };
+            
+            // Step 2A: Resolve intrinsic genotype-based phenotypes
+            if (userGenotype) {
+                for (const enzyme in userGenotype) {
+                    const value = userGenotype[enzyme];
+                    
+                    // If simple phenotype string (PM, IM, NM, UM, etc.)
+                    if (typeof value === 'string') {
+                        intrinsic[enzyme] = value;
+                        functional[enzyme] = value; // Initially same
+                    }
+                    // If activity score
+                    else if (typeof value === 'number' && activityScoreToPhenotype[enzyme]) {
+                        const mapping = activityScoreToPhenotype[enzyme];
+                        intrinsic[enzyme] = mapping[value] || "Normal Metabolizer";
+                        functional[enzyme] = intrinsic[enzyme]; // Initially same
+                    }
+                }
+            }
+            
+            // Step 2B: Detect phenoconversion (drug-induced functional changes)
+            // Check for strong CYP2D6 inhibitors
+            const strongCYP2D6Inhibitors = drugs.filter(drug => {
+                const drugData = window.drugDatabase?.[drug.name?.toLowerCase()];
+                return drugData?.inhibits?.includes('CYP2D6') && 
+                       (drugData.pgx?.cyp2d6?.strong_inhibitor || 
+                        drug.name?.toLowerCase() === 'paroxetine' ||
+                        drug.name?.toLowerCase() === 'fluoxetine' ||
+                        drug.name?.toLowerCase() === 'bupropion');
+            });
+            
+            if (strongCYP2D6Inhibitors.length > 0) {
+                // Override functional phenotype to Poor Metabolizer
+                functional['CYP2D6'] = "Poor Metabolizer";
+                // Keep intrinsic unchanged (or set as unknown if no genotype)
+                if (!intrinsic['CYP2D6']) {
+                    intrinsic['CYP2D6'] = "Unknown (no genotype)";
+                }
+            }
+            
+            return { intrinsic, functional, strongCYP2D6Inhibitors };
+        }
+        
+        // Step 3: Drug-Level PGx Evaluation
+        function evaluatePGx(drugs) {
+            // Reset result (rebuild on each run)
+            window.__pgxResult = {
+                genotypeProvided: false,
+                intrinsicPhenotypes: {},
+                functionalPhenotypes: {},
+                drugsEvaluated: [],
+                genotypeDrivenAdjustments: [],
+                phenoconversionFlags: [],
+                labelDoseCaps: [],
+                highRiskWarnings: []
+            };
+            
+            if (!drugs || drugs.length === 0) return;
+            
+            // Check if genotype is provided
+            const hasGenotype = window.userGenotype && Object.keys(window.userGenotype).length > 0;
+            window.__pgxResult.genotypeProvided = hasGenotype;
+            
+            // Resolve phenotypes (Step 2)
+            const phenotypeData = resolvePhenotypes(drugs, window.userGenotype);
+            window.__pgxResult.intrinsicPhenotypes = phenotypeData.intrinsic;
+            window.__pgxResult.functionalPhenotypes = phenotypeData.functional;
+            
+            // Evaluate each drug (Step 3)
+            drugs.forEach(drug => {
+                const drugName = drug.name;
+                const drugData = window.drugDatabase?.[drugName.toLowerCase()];
+                
+                if (!drugData || !drugData.pgx) return;
+                
+                window.__pgxResult.drugsEvaluated.push(drugName);
+                
+                const pgxData = drugData.pgx;
+                
+                // ═══════════════════════════════════════════════════════════
+                // A. INTRINSIC GENOTYPE-BASED GUIDANCE
+                // ═══════════════════════════════════════════════════════════
+                if (hasGenotype && window.userGenotype) {
+                    // Check CYP2C19 Poor Metabolizer
+                    if (pgxData.cyp2c19 && 
+                        (window.userGenotype.CYP2C19 === 'PM' || 
+                         window.__pgxResult.intrinsicPhenotypes.CYP2C19 === 'Poor Metabolizer')) {
+                        const pmData = pgxData.cyp2c19.poor_metabolizer;
+                        if (pmData) {
+                            window.__pgxResult.genotypeDrivenAdjustments.push({
+                                drug: drugName,
+                                enzyme: "CYP2C19",
+                                phenotype: "Poor Metabolizer",
+                                effect: pmData.exposure_increase || pmData.clinical_note || "Increased exposure",
+                                recommendation: pmData.recommendation || "",
+                                max_dose: pmData.max_recommended_dose_mg_per_day,
+                                clinical_risk: pmData.clinical_risk,
+                                source: "Genotype-based"
+                            });
+                        }
+                    }
+                    
+                    // Check CYP2D6 Poor Metabolizer
+                    if (pgxData.cyp2d6 && 
+                        (window.userGenotype.CYP2D6 === 'PM' || 
+                         window.__pgxResult.intrinsicPhenotypes.CYP2D6 === 'Poor Metabolizer')) {
+                        const pmData = pgxData.cyp2d6.poor_metabolizer;
+                        if (pmData) {
+                            window.__pgxResult.genotypeDrivenAdjustments.push({
+                                drug: drugName,
+                                enzyme: "CYP2D6",
+                                phenotype: "Poor Metabolizer",
+                                effect: pmData.exposure_increase || pmData.exposure_change || pmData.clinical_effect || "Increased exposure",
+                                recommendation: pmData.recommendation || "",
+                                clinical_risk: pmData.clinical_risk,
+                                half_life_prolonged: pmData.half_life_prolonged,
+                                source: "Genotype-based"
+                            });
+                        }
+                    }
+                }
+                
+                // ═══════════════════════════════════════════════════════════
+                // B. PHENOCONVERSION DETECTION
+                // ═══════════════════════════════════════════════════════════
+                // Only flag if drug is metabolized by CYP2D6 AND strong inhibitor present
+                if (pgxData.cyp2d6 && 
+                    drugData.metabolizedBy?.includes('CYP2D6') && 
+                    phenotypeData.strongCYP2D6Inhibitors.length > 0) {
+                    
+                    const inhibitorNames = phenotypeData.strongCYP2D6Inhibitors.map(d => d.name).join(', ');
+                    
+                    window.__pgxResult.phenoconversionFlags.push({
+                        drug: drugName,
+                        perpetrator: inhibitorNames,
+                        enzyme: "CYP2D6",
+                        functionalPhenotype: "Poor Metabolizer",
+                        mechanism: "Phenoconversion via strong inhibition",
+                        expectedEffect: pgxData.cyp2d6.poor_metabolizer?.clinical_effect || 
+                                       pgxData.cyp2d6.poor_metabolizer?.exposure_change || 
+                                       "Marked exposure increase expected"
+                    });
+                }
+                
+                // ═══════════════════════════════════════════════════════════
+                // C. LABEL-MANDATED ADJUSTMENTS
+                // ═══════════════════════════════════════════════════════════
+                if (pgxData.cyp2d6?.dose_adjustment_required || 
+                    pgxData.cyp2c19?.poor_metabolizer?.max_recommended_dose_mg_per_day) {
+                    
+                    window.__pgxResult.labelDoseCaps.push({
+                        drug: drugName,
+                        requirement: pgxData.cyp2d6?.recommendation || 
+                                    pgxData.cyp2c19?.poor_metabolizer?.recommendation || 
+                                    "Dose adjustment required per FDA labeling",
+                        source: "FDA labeling",
+                        max_dose: pgxData.cyp2c19?.poor_metabolizer?.max_recommended_dose_mg_per_day
+                    });
+                }
+                
+                // ═══════════════════════════════════════════════════════════
+                // D. HIGH-RISK GENETIC WARNINGS
+                // ═══════════════════════════════════════════════════════════
+                if (pgxData.hla_b_1502) {
+                    window.__pgxResult.highRiskWarnings.push({
+                        drug: drugName,
+                        gene: "HLA-B*1502",
+                        risk: pgxData.hla_b_1502.risk,
+                        action: pgxData.hla_b_1502.recommendation,
+                        boxed_warning: pgxData.hla_b_1502.boxed_warning
+                    });
+                }
+            });
+            
+            console.log('✓ PGx evaluation complete:', window.__pgxResult);
+        }
+        
+        // Step 4 & 5: PGx Output Rendering
+        // Generate PGx output HTML (Section G)
+        function generatePGxOutput() {
+            const result = window.__pgxResult;
+            
+            // Only render if there's something to show
+            const hasContent = result.genotypeProvided || 
+                              result.phenoconversionFlags.length > 0 || 
+                              result.highRiskWarnings.length > 0;
+            
+            if (!hasContent) return '';
+            
+            let html = `
+                <div class="result-card" style="background: #f0f9ff; border: 2px solid #0ea5e9; margin-top: 24px;">
+                    <h3 style="color: #0369a1; margin-bottom: 16px;">🧬 G. Pharmacogenomic Considerations</h3>
+            `;
+            
+            // G1. Genotype-Based Dose Guidance
+            if (result.genotypeDrivenAdjustments.length > 0) {
+                html += `
+                    <div style="margin-bottom: 20px;">
+                        <div style="font-weight: 600; color: #0369a1; margin-bottom: 12px; font-size: 14px;">
+                            G1. Genotype-Based Dose Guidance
+                        </div>
+                `;
+                
+                result.genotypeDrivenAdjustments.forEach(adj => {
+                    html += `
+                        <div style="background: white; padding: 12px; border-left: 3px solid #0ea5e9; margin-bottom: 8px; border-radius: 4px;">
+                            <div style="font-weight: 600; color: #0369a1;">${capitalizeFirst(adj.drug)}</div>
+                            <div style="font-size: 13px; color: #64748b; margin-top: 4px;">
+                                ${adj.enzyme} ${adj.phenotype}
+                            </div>
+                            <div style="font-size: 13px; margin-top: 6px;">
+                                ${adj.effect}
+                            </div>
+                            ${adj.max_dose ? `<div style="font-size: 13px; font-weight: 600; color: #dc2626; margin-top: 4px;">Maximum recommended dose: ${adj.max_dose} mg/day</div>` : ''}
+                            ${adj.recommendation ? `<div style="font-size: 13px; margin-top: 6px; color: #475467;">${adj.recommendation}</div>` : ''}
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+            }
+            
+            // G2. Phenoconversion Alerts
+            if (result.phenoconversionFlags.length > 0) {
+                html += `
+                    <div style="margin-bottom: 20px;">
+                        <div style="font-weight: 600; color: #dc2626; margin-bottom: 12px; font-size: 14px;">
+                            G2. Phenoconversion Alert
+                        </div>
+                `;
+                
+                result.phenoconversionFlags.forEach(flag => {
+                    html += `
+                        <div style="background: #fef2f2; padding: 12px; border-left: 3px solid #dc2626; margin-bottom: 8px; border-radius: 4px;">
+                            <div style="font-weight: 600; color: #991b1b;">${capitalizeFirst(flag.drug)}</div>
+                            <div style="font-size: 13px; margin-top: 6px;">
+                                Strong ${flag.enzyme} inhibitor present (${flag.perpetrator}).
+                            </div>
+                            <div style="font-size: 13px; margin-top: 4px;">
+                                Functional phenotype: <strong>${flag.functionalPhenotype}</strong>
+                            </div>
+                            <div style="font-size: 13px; margin-top: 4px;">
+                                ${flag.expectedEffect}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+            }
+            
+            // G3. Label-Mandated Adjustments
+            if (result.labelDoseCaps.length > 0) {
+                html += `
+                    <div style="margin-bottom: 20px;">
+                        <div style="font-weight: 600; color: #0369a1; margin-bottom: 12px; font-size: 14px;">
+                            G3. Label-Mandated Adjustments
+                        </div>
+                `;
+                
+                result.labelDoseCaps.forEach(cap => {
+                    html += `
+                        <div style="background: white; padding: 12px; border-left: 3px solid #f59e0b; margin-bottom: 8px; border-radius: 4px;">
+                            <div style="font-weight: 600; color: #92400e;">${capitalizeFirst(cap.drug)}</div>
+                            <div style="font-size: 13px; margin-top: 6px;">
+                                ${cap.requirement}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+            }
+            
+            // G4. Genetic Safety Warnings
+            if (result.highRiskWarnings.length > 0) {
+                html += `
+                    <div style="margin-bottom: 0;">
+                        <div style="font-weight: 600; color: #991b1b; margin-bottom: 12px; font-size: 14px;">
+                            ${result.highRiskWarnings[0].boxed_warning ? '⚠️ ' : ''}G4. Genetic Safety Warning
+                        </div>
+                `;
+                
+                result.highRiskWarnings.forEach(warn => {
+                    html += `
+                        <div style="background: #fef2f2; padding: 12px; border-left: 3px solid #991b1b; margin-bottom: 8px; border-radius: 4px;">
+                            <div style="font-weight: 600; color: #991b1b;">${capitalizeFirst(warn.drug)}</div>
+                            <div style="font-size: 13px; margin-top: 6px;">
+                                ${warn.gene} associated with ${warn.risk}.
+                            </div>
+                            <div style="font-size: 13px; margin-top: 4px;">
+                                ${warn.action}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+            }
+            
+            html += `</div>`;
+            
+            return html;
+        }
 
         function checkInteraction() {
             console.log("✓ checkInteraction() called!");
@@ -9020,6 +9501,12 @@ render();
                 </div><!-- close section-explanation for copy table -->
                 `;
             }
+            
+            // ═══════════════════════════════════════════════════════════
+            // PGX EVALUATION AND OUTPUT
+            // ═══════════════════════════════════════════════════════════
+            evaluatePGx(drugs);
+            html += generatePGxOutput();
 
             resultsDiv.classList.remove('active');
             resultsDiv.innerHTML = html;
@@ -9528,6 +10015,16 @@ render();
                 // Check for any specific (hard-coded) interactions - these bypass fm
                 const hasSpecificInteraction = cypInteractions.some(i => i.specific && i.magnitude);
                 
+                // DEBUG: Path selection diagnostics
+                console.log("═══ calculateEffectiveDose Path Selection ═══");
+                console.log("Drug Name:", drugName);
+                console.log("Canonical Name:", victimCanonical);
+                console.log("FM Available:", !!victimFm);
+                if (victimFm) console.log("FM Data:", victimFm);
+                console.log("Specific Interaction Present:", hasSpecificInteraction);
+                console.log("Calculation Path:", victimFm && !hasSpecificInteraction ? "FM-BASED" : "LEGACY");
+                console.log("═════════════════════════════════════════════");
+                
                 if (victimFm && !hasSpecificInteraction) {
                     // ============================================================
                     // FM-BASED CALCULATION PATH
@@ -9545,15 +10042,17 @@ render();
                         enzymeGroups[enzyme].push(interaction);
                     });
                     
-                    // Step 2: For each affected enzyme, determine the strongest perpetrator
-                    // and look up the ceiling multiplier from fmMaxMultipliers
+                    // Step 2: For each affected enzyme, stack all perpetrators multiplicatively
+                    // Multiple inhibitors/inducers on same enzyme multiply their R values
                     const enzymeEffects = {};
                     for (const enzyme in enzymeGroups) {
-                        let strongestStrength = null;
-                        let strongestType = null;
-                        let bestPriority = -1;
+                        let combinedMaxMult = 1.0; // Start at baseline (no effect)
+                        let hasInhibitor = false;
+                        let hasInducer = false;
+                        let strongestStrength = 'weak'; // Track for display
                         
                         const strengthPriority = { 'strong': 3, 'moderate': 2, 'weak': 1 };
+                        let highestPriority = 0;
                         
                         enzymeGroups[enzyme].forEach(interaction => {
                             // Get perpetrator's inhibition/induction strength for this enzyme
@@ -9561,25 +10060,44 @@ render();
                             const strengthMap = drugStrengthMapping[perpLower];
                             const strength = (strengthMap && strengthMap[enzyme]) || 'moderate';
                             const type = interaction.type; // 'inhibitor' or 'inducer'
-                            const priority = strengthPriority[strength] || 1;
                             
-                            if (priority > bestPriority) {
-                                bestPriority = priority;
+                            // Track strongest for display purposes
+                            const priority = strengthPriority[strength] || 1;
+                            if (priority > highestPriority) {
+                                highestPriority = priority;
                                 strongestStrength = strength;
-                                strongestType = type;
+                            }
+                            
+                            // Get R value for this perpetrator
+                            if (fmMaxMultipliers[type] && fmMaxMultipliers[type][strength] !== undefined) {
+                                const thisMult = fmMaxMultipliers[type][strength];
+                                
+                                // MULTIPLICATIVE STACKING: R_combined = R1 × R2 × R3 × ...
+                                // This correctly models sequential inhibition/induction
+                                combinedMaxMult *= thisMult;
+                                
+                                if (type === 'inhibitor') hasInhibitor = true;
+                                if (type === 'inducer') hasInducer = true;
                             }
                         });
                         
-                        // Look up ceiling multiplier
-                        if (strongestType && strongestStrength && fmMaxMultipliers[strongestType]) {
-                            const maxMult = fmMaxMultipliers[strongestType][strongestStrength];
-                            if (maxMult !== undefined) {
-                                enzymeEffects[enzyme] = {
-                                    maxMult: maxMult,
-                                    type: strongestType,
-                                    strength: strongestStrength
-                                };
+                        // Only add enzyme effect if something actually affected it
+                        if (combinedMaxMult !== 1.0) {
+                            // Determine dominant type for display
+                            let dominantType = 'inhibitor';
+                            if (hasInducer && !hasInhibitor) {
+                                dominantType = 'inducer';
+                            } else if (hasInhibitor && hasInducer) {
+                                // Mixed: use the type that dominated
+                                dominantType = combinedMaxMult > 1.0 ? 'inhibitor' : 'inducer';
                             }
+                            
+                            enzymeEffects[enzyme] = {
+                                maxMult: combinedMaxMult,
+                                type: dominantType,
+                                strength: strongestStrength,
+                                stacked: enzymeGroups[enzyme].length > 1
+                            };
                         }
                     }
                     
@@ -10508,6 +11026,16 @@ render();
             }
             
             html += `</div>`; // close detailed-interactions-section
+            
+            // ═══════════════════════════════════════════════════════════
+            // PGX EVALUATION AND OUTPUT (Two-Drug Mode)
+            // ═══════════════════════════════════════════════════════════
+            const drugs = [
+                { name: drug1, dose: dose1, unit: unit1 },
+                { name: drug2, dose: dose2, unit: unit2 }
+            ];
+            evaluatePGx(drugs);
+            html += generatePGxOutput();
 
             resultsDiv.classList.remove('active');
             resultsDiv.innerHTML = html;
