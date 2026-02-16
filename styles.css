@@ -124,7 +124,7 @@ body {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   CLINICAL IMPACT SUMMARY - STRUCTURAL VISUAL UPGRADE
+   CLINICAL IMPACT SUMMARY - GRID CARD LAYOUT
    ═══════════════════════════════════════════════════════════ */
 
 /* STICKY PANEL CONTAINER */
@@ -133,8 +133,9 @@ body {
   top: var(--topbar-h);
   z-index: 10;
   max-height: 40vh;
-  overflow: hidden;
+  overflow-y: auto;
   margin-bottom: 24px;
+  scroll-behavior: smooth;
 }
 
 /* PANEL WRAPPER */
@@ -142,167 +143,179 @@ body {
   background: #ffffff;
   border: 1px solid var(--border-subtle);
   border-radius: 14px;
-  padding: 24px 28px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  padding: 24px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.04);
 }
 
 /* SECTION HEADER */
 .clinical-impact-header {
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  color: var(--text-primary);
-  margin-bottom: 20px;
-  text-transform: uppercase;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-/* CONTAINER (2-column layout) */
-.clinical-impact-container {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 28px;
-}
-
-.clinical-impact-left,
-.clinical-impact-right {
-  min-width: 0;
-}
-
-/* ═══ DRUG DOSE CARDS ═══ */
-.ci-dose-card {
-  padding: 20px;
-  border-radius: 12px;
-  background: #FFFFFF;
-  border: 1px solid var(--border-subtle);
-  margin-bottom: 18px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-}
-
-.ci-dose-card:last-child {
-  margin-bottom: 0;
-}
-
-/* Drug Name */
-.ci-drug-name {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #F0F2F5;
-}
-
-/* 2-COLUMN GRID LAYOUT */
-.ci-card-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.ci-left-col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.ci-right-col {
-  display: flex;
-  flex-direction: column;
-}
-
-/* Data Rows (Label + Value) */
-.ci-data-row {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #E5E7EB;
 }
 
-.ci-data-label {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.ci-data-value {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-/* Predicted Effective Dose (PRIMARY DOMINANT ANCHOR) */
-.ci-effective-dose {
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--brand-primary);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Δ Exposure with Magnitude Coloring */
-.ci-delta {
-  font-size: 14px;
+.clinical-impact-header > span:first-child {
+  font-size: 16px;
   font-weight: 600;
-  line-height: 1.3;
-}
-
-.ci-delta.delta-low {
+  letter-spacing: 0.03em;
   color: var(--text-primary);
 }
 
-.ci-delta.delta-mid {
-  color: var(--brand-secondary);
+.ci-subtitle {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 
-.ci-delta.delta-high {
-  color: #C4320A;
+/* ═══ GRID CONTAINER ═══ */
+.ci-grid-container {
+  display: grid;
+  gap: 16px;
+  row-gap: 20px;
+  margin-bottom: 24px;
 }
 
-/* Mechanism Block (Right Column) */
-.ci-mech-block {
+/* ═══ GRID CARD ═══ */
+.ci-grid-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 18px;
+  min-height: 150px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px;
-  background: #F9FAFB;
-  border-radius: 8px;
-  border: 1px solid #E5E7EB;
+  transition: height 200ms ease-in-out;
 }
 
-.ci-driver {
+.ci-grid-card.expanded {
+  background: #F9FAFB;
+}
+
+/* Card Header (Drug Name) */
+.ci-card-header {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #F0F2F5;
+}
+
+/* Effective Dose Display - DOMINANT ANCHOR */
+.ci-effective-dose-display {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--brand-primary);
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0;
+}
+
+/* Delta Display */
+.ci-delta-display {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.ci-delta-display.delta-low {
+  color: var(--text-primary);
+}
+
+.ci-delta-display.delta-mid {
+  color: var(--brand-secondary);
+}
+
+.ci-delta-display.delta-high {
+  color: #C4320A;
+}
+
+/* Input Line */
+.ci-input-line {
   font-size: 12px;
   font-weight: 500;
   color: var(--text-secondary);
+  margin-top: 6px;
 }
 
-.ci-context {
-  font-size: 12px;
-  color: #6B7280;
-  line-height: 1.4;
-}
-
-.ci-action {
+/* Action Line */
+.ci-action-line {
   font-size: 13px;
   font-weight: 500;
   color: var(--text-primary);
-  line-height: 1.4;
-  margin-top: 4px;
+  line-height: 1.3;
+  margin-top: 2px;
 }
 
-/* Disclaimer */
-.dose-impact-disclaimer {
+/* Details Toggle */
+.ci-details-toggle {
   font-size: 12px;
-  color: var(--text-secondary);
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border-subtle);
+  font-weight: 500;
+  color: var(--brand-primary);
+  cursor: pointer;
+  user-select: none;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #F0F2F5;
+  transition: color 150ms ease;
 }
 
-/* ═══ OVERALL REGIMEN RISK BLOCK ═══ */
+.ci-details-toggle:hover {
+  color: var(--brand-secondary);
+}
+
+/* ═══ DETAIL PANEL (EXPANDED STATE) ═══ */
+.ci-detail-panel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px solid #E5E7EB;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: fadeIn 180ms ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ci-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.ci-detail-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.ci-detail-value {
+  font-size: 12px;
+  font-weight: 400;
+  color: #6B7280;
+  text-align: right;
+}
+
+/* ═══ RISK PANEL ═══ */
+.ci-risk-panel {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 2px solid #E5E7EB;
+}
+
 .risk-dashboard {
   background: transparent;
   padding: 0;
@@ -310,37 +323,34 @@ body {
 }
 
 .risk-dashboard-container {
-  background: #FFFFFF;
+  background: #F9FAFB;
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  border-radius: 10px;
+  padding: 16px;
 }
 
 .risk-dashboard-title-small {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text-primary);
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #F0F2F5;
+  margin-bottom: 14px;
 }
 
 .overall-complexity {
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .complexity-label {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .complexity-severity {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   margin-right: 10px;
 }
@@ -384,10 +394,10 @@ body {
 .risk-domains-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid #F0F2F5;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #E5E7EB;
 }
 
 .risk-domain-row {
@@ -397,7 +407,7 @@ body {
 }
 
 .risk-domain-label {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-primary);
 }
@@ -424,20 +434,20 @@ body {
   color: #991B1B;
 }
 
-/* Responsive */
-@media (max-width: 1024px) {
-  .clinical-impact-container {
-    grid-template-columns: 1fr;
-    gap: 20px;
+/* Responsive Grid */
+@media (max-width: 1200px) {
+  .ci-grid-container {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .ci-grid-container {
+    grid-template-columns: 1fr !important;
   }
   
-  .ci-card-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-  
-  .ci-mech-block {
-    margin-top: 12px;
+  .ci-effective-dose-display {
+    font-size: 24px;
   }
 }
 

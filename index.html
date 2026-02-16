@@ -8973,16 +8973,20 @@ render();
             // Shows overall regimen complexity and risk profile
             // ═══════════════════════════════════════════════════════════
             html += `<div class="clinical-impact-section" id="clinical-impact">`;
-            html += `<div class="clinical-impact-header">
-                <span>Clinical Impact Summary</span>
-                <span id="genotype-indicator-placeholder" style="display: none;"></span>
-            </div>`;
-            html += `<div class="clinical-impact-container">`;
+            html += `<div class="clinical-impact-header">`;
+            html += `<span>CLINICAL IMPACT SUMMARY</span>`;
+            html += `<span class="ci-subtitle">Modeled Effective Dose (CNS-Adjusted)</span>`;
+            html += `<span id="genotype-indicator-placeholder" style="display: none;"></span>`;
+            html += `</div>`;
             
-            // LEFT COLUMN (60%) - Dose Impact Cards for each drug
-            html += `<div class="clinical-impact-left">`;
+            // Calculate grid columns based on drug count
+            const drugsWithDose = drugs.filter(d => d.dose);
+            const gridColumns = calculateGridColumns(drugsWithDose.length);
             
-            if (drugs.some(d => d.dose)) {
+            // Drug cards grid
+            html += `<div class="ci-grid-container" style="grid-template-columns: repeat(${gridColumns}, 1fr);">`;
+            
+            if (drugsWithDose.length > 0) {
                 // For each drug with a dose, calculate its effective dose considering all interactions
                 drugs.forEach((drug, index) => {
                     if (drug.dose) {
@@ -9020,13 +9024,10 @@ render();
                 });
             }
             
-            html += `<div class="dose-impact-disclaimer">`;
-            html += `⚠️ Multi-drug regimens require careful monitoring. Consult with pharmacist for dose adjustments.`;
-            html += `</div>`;
-            html += `</div>`; // close clinical-impact-left
+            html += `</div>`; // close ci-grid-container
             
-            // RIGHT COLUMN (40%) - Overall Risk Dashboard
-            html += `<div class="clinical-impact-right">`;
+            // Overall Risk Dashboard (below grid)
+            html += `<div class="ci-risk-panel">`;
             html += `<div class="risk-dashboard">`;
             
             try {
@@ -9066,11 +9067,11 @@ render();
                 html += `</div>`;
             }
             
-            html += `</div>`;
-            html += `</div>`; // close clinical-impact-right
-            
-            html += `</div>`; // close clinical-impact-container
+            html += `</div>`; // close ci-risk-panel
             html += `</div>`; // close clinical-impact-section
+            
+            // Store for re-rendering on expansion toggle
+            window.lastMultiDrugInput = drugs;
 
             // Build interaction matrix
             const matrix = [];
@@ -11050,71 +11051,40 @@ render();
         }
         
         // Helper: Render dose impact card (larger, more prominent)
+        // Global expansion state
+        let expandedDrugId = null;
+        
         function renderDoseImpactCard(drugName, originalDose, unit, doseCalc, affectingDrugNames) {
+            const drugId = drugName.toLowerCase().replace(/\s+/g, '-');
+            const isExpanded = expandedDrugId === drugId;
+            
             if (!doseCalc) {
                 return `
-                    <div class="ci-dose-card">
-                        <div class="ci-drug-name">${drugName}</div>
-                        <div class="ci-card-grid">
-                            <div class="ci-left-col">
-                                <div class="ci-data-row">
-                                    <div class="ci-data-label">Input Dose</div>
-                                    <div class="ci-data-value">${originalDose} ${unit || 'mg'}</div>
-                                </div>
-                                <div class="ci-data-row">
-                                    <div class="ci-data-label">Predicted Effective Dose</div>
-                                    <div class="ci-effective-dose">${originalDose} ${unit || 'mg'}</div>
-                                </div>
-                                <div class="ci-data-row">
-                                    <div class="ci-data-label">Δ Exposure</div>
-                                    <div class="ci-delta delta-low">No change</div>
-                                </div>
-                            </div>
-                            <div class="ci-right-col">
-                                <div class="ci-mech-block">
-                                    <div class="ci-driver">Driver: No interaction</div>
-                                    <div class="ci-context">Prescribed dose appropriate</div>
-                                    <div class="ci-action">Administer as prescribed.</div>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="ci-grid-card" data-drug-id="${drugId}">
+                        <div class="ci-card-header">${drugName.toUpperCase()}</div>
+                        <div class="ci-effective-dose-display">${originalDose} ${unit || 'mg'}</div>
+                        <div class="ci-delta-display delta-low">0%</div>
+                        <div class="ci-input-line">Input ${originalDose} ${unit || 'mg'}</div>
+                        <div class="ci-action-line">Continue as prescribed</div>
+                        <div class="ci-details-toggle" onclick="toggleDrugDetails('${drugId}')">▾ Details</div>
                     </div>
                 `;
             }
             
             const multiplier = doseCalc.totalMultiplier || 1;
             const percentChange = ((multiplier - 1) * 100);
-            
             const threshold = (window.CYP_SETTINGS?.effectiveDoseThreshold ?? 0.25) * 100;
             const exceedsThreshold = Math.abs(percentChange) >= threshold;
             
             if (!exceedsThreshold) {
                 return `
-                    <div class="ci-dose-card">
-                        <div class="ci-drug-name">${drugName}</div>
-                        <div class="ci-card-grid">
-                            <div class="ci-left-col">
-                                <div class="ci-data-row">
-                                    <div class="ci-data-label">Input Dose</div>
-                                    <div class="ci-data-value">${originalDose} ${unit || 'mg'}</div>
-                                </div>
-                                <div class="ci-data-row">
-                                    <div class="ci-data-label">Predicted Effective Dose</div>
-                                    <div class="ci-effective-dose">${originalDose} ${unit || 'mg'}</div>
-                                </div>
-                                <div class="ci-data-row">
-                                    <div class="ci-data-label">Δ Exposure</div>
-                                    <div class="ci-delta delta-low">Change <${threshold}%</div>
-                                </div>
-                            </div>
-                            <div class="ci-right-col">
-                                <div class="ci-mech-block">
-                                    <div class="ci-driver">Driver: Minimal interaction</div>
-                                    <div class="ci-context">Change below clinical threshold</div>
-                                    <div class="ci-action">Prescribed dose appropriate.</div>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="ci-grid-card" data-drug-id="${drugId}">
+                        <div class="ci-card-header">${drugName.toUpperCase()}</div>
+                        <div class="ci-effective-dose-display">${originalDose} ${unit || 'mg'}</div>
+                        <div class="ci-delta-display delta-low">0%</div>
+                        <div class="ci-input-line">Input ${originalDose} ${unit || 'mg'}</div>
+                        <div class="ci-action-line">Continue as prescribed</div>
+                        <div class="ci-details-toggle" onclick="toggleDrugDetails('${drugId}')">▾ Details</div>
                     </div>
                 `;
             }
@@ -11122,6 +11092,7 @@ render();
             const effectiveDose = doseCalc.effectiveDose || originalDose;
             const absPercentChange = Math.abs(percentChange);
             
+            // Delta class based on magnitude
             let deltaClass = 'delta-low';
             if (absPercentChange > 75) {
                 deltaClass = 'delta-high';
@@ -11132,56 +11103,76 @@ render();
             const changeDirection = multiplier > 1 ? '↑' : '↓';
             const deltaText = `${changeDirection} ${absPercentChange.toFixed(0)}%`;
             
+            // Build detail content
             let driverText = '';
-            let contextText = '';
+            let confidenceText = '';
+            let pathwaysText = '';
             let actionText = '';
             
             if (doseCalc.fmCalculationUsed && doseCalc.fmDetails) {
                 driverText = 'fm-adjusted calculation';
-                contextText = `Multi-pathway metabolism (${doseCalc.fmDetails.confidence || 'moderate'} confidence)`;
-                actionText = multiplier > 1 ? 
-                    'Consider dose reduction or monitoring.' :
-                    'Monitor efficacy; adjustment may be needed.';
+                confidenceText = doseCalc.fmDetails.confidence || 'Moderate';
+                pathwaysText = 'Multi-pathway metabolism';
+                actionText = multiplier > 1 ? 'Consider dose reduction' : 'Monitor efficacy';
             } else {
                 driverText = affectingDrugNames && affectingDrugNames.length > 0 ? 
-                    `${affectingDrugNames.map(d => capitalizeFirst(d)).join(', ')}` :
+                    affectingDrugNames.map(d => capitalizeFirst(d)).join(', ') :
                     'Drug-drug interaction';
-                contextText = multiplier > 1 ? 
-                    'Enzyme inhibition reduces clearance' :
-                    'Enzyme induction increases clearance';
-                actionText = multiplier > 1 ?
-                    'Consider dose reduction or close monitoring.' :
-                    'Monitor therapeutic effect; dose adjustment may be needed.';
+                confidenceText = 'Moderate';
+                pathwaysText = multiplier > 1 ? 'Enzyme inhibition' : 'Enzyme induction';
+                actionText = multiplier > 1 ? 'Monitor for ADRs' : 'Monitor efficacy';
             }
             
-            let html = `<div class="ci-dose-card">`;
-            html += `<div class="ci-drug-name">${drugName}</div>`;
-            html += `<div class="ci-card-grid">`;
-            html += `<div class="ci-left-col">`;
-            html += `<div class="ci-data-row">`;
-            html += `<div class="ci-data-label">Input Dose</div>`;
-            html += `<div class="ci-data-value">${originalDose} ${unit || 'mg'}</div>`;
-            html += `</div>`;
-            html += `<div class="ci-data-row">`;
-            html += `<div class="ci-data-label">Predicted Effective Dose</div>`;
-            html += `<div class="ci-effective-dose">${effectiveDose.toFixed(1)} ${unit || 'mg'}</div>`;
-            html += `</div>`;
-            html += `<div class="ci-data-row">`;
-            html += `<div class="ci-data-label">Δ Exposure</div>`;
-            html += `<div class="ci-delta ${deltaClass}">${deltaText}</div>`;
-            html += `</div>`;
-            html += `</div>`;
-            html += `<div class="ci-right-col">`;
-            html += `<div class="ci-mech-block">`;
-            html += `<div class="ci-driver">Driver: ${driverText}</div>`;
-            html += `<div class="ci-context">${contextText}</div>`;
-            html += `<div class="ci-action">${actionText}</div>`;
-            html += `</div>`;
-            html += `</div>`;
-            html += `</div>`;
+            // Truncate action to 60 chars
+            if (actionText.length > 60) {
+                actionText = actionText.slice(0, 57) + '...';
+            }
+            
+            const toggleIcon = isExpanded ? '▴' : '▾';
+            const expandedClass = isExpanded ? 'expanded' : '';
+            
+            let html = `<div class="ci-grid-card ${expandedClass}" data-drug-id="${drugId}">`;
+            html += `<div class="ci-card-header">${drugName.toUpperCase()}</div>`;
+            html += `<div class="ci-effective-dose-display">${effectiveDose.toFixed(1)} ${unit || 'mg'}</div>`;
+            html += `<div class="ci-delta-display ${deltaClass}">${deltaText}</div>`;
+            html += `<div class="ci-input-line">Input ${originalDose} ${unit || 'mg'}</div>`;
+            html += `<div class="ci-action-line">${actionText}</div>`;
+            html += `<div class="ci-details-toggle" onclick="toggleDrugDetails('${drugId}')">${toggleIcon} Details</div>`;
+            
+            if (isExpanded) {
+                html += `<div class="ci-detail-panel">`;
+                html += `<div class="ci-detail-row"><span class="ci-detail-label">Driver</span><span class="ci-detail-value">${driverText}</span></div>`;
+                html += `<div class="ci-detail-row"><span class="ci-detail-label">Confidence</span><span class="ci-detail-value">${confidenceText}</span></div>`;
+                html += `<div class="ci-detail-row"><span class="ci-detail-label">Mechanism</span><span class="ci-detail-value">${pathwaysText}</span></div>`;
+                html += `<div class="ci-detail-row"><span class="ci-detail-label">Transporter</span><span class="ci-detail-value">None</span></div>`;
+                html += `<div class="ci-detail-row"><span class="ci-detail-label">PGx</span><span class="ci-detail-value">Not enabled</span></div>`;
+                html += `</div>`;
+            }
+            
             html += `</div>`;
             
             return html;
+        }
+        
+        // Toggle expansion for a single drug
+        function toggleDrugDetails(drugId) {
+            if (expandedDrugId === drugId) {
+                expandedDrugId = null;
+            } else {
+                expandedDrugId = drugId;
+            }
+            
+            // Re-render multi-drug results
+            if (window.lastMultiDrugInput) {
+                displayMultiDrugResults(window.lastMultiDrugInput);
+            }
+        }
+        
+        // Calculate grid columns based on drug count
+        function calculateGridColumns(drugCount) {
+            if (drugCount <= 3) return drugCount;
+            if (drugCount === 4) return 4;
+            return 3; // 5+ drugs wrap to rows
         }
         
         // Helper: Calculate overall scores for multi-drug regimen
