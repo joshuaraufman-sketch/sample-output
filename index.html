@@ -11055,39 +11055,66 @@ render();
                 return `
                     <div class="ci-dose-card">
                         <div class="ci-drug-name">${drugName}</div>
-                        <div class="ci-row">
-                            <span class="ci-label">Input Dose</span>
-                            <span class="ci-value">${originalDose} ${unit || 'mg'}</span>
+                        <div class="ci-card-grid">
+                            <div class="ci-left-col">
+                                <div class="ci-data-row">
+                                    <div class="ci-data-label">Input Dose</div>
+                                    <div class="ci-data-value">${originalDose} ${unit || 'mg'}</div>
+                                </div>
+                                <div class="ci-data-row">
+                                    <div class="ci-data-label">Predicted Effective Dose</div>
+                                    <div class="ci-effective-dose">${originalDose} ${unit || 'mg'}</div>
+                                </div>
+                                <div class="ci-data-row">
+                                    <div class="ci-data-label">Δ Exposure</div>
+                                    <div class="ci-delta delta-low">No change</div>
+                                </div>
+                            </div>
+                            <div class="ci-right-col">
+                                <div class="ci-mech-block">
+                                    <div class="ci-driver">Driver: No interaction</div>
+                                    <div class="ci-context">Prescribed dose appropriate</div>
+                                    <div class="ci-action">Administer as prescribed.</div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="ci-effective-dose">${originalDose} ${unit || 'mg'}</div>
-                        <div class="ci-delta delta-low">No change expected</div>
-                        <div class="ci-action">Prescribed dose appropriate as-is.</div>
                     </div>
                 `;
             }
             
-            // Use totalMultiplier to determine direction
             const multiplier = doseCalc.totalMultiplier || 1;
             const percentChange = ((multiplier - 1) * 100);
             
-            // ═══════════════════════════════════════════════════════════
-            // EFFECTIVE DOSE THRESHOLD HOOK
-            // ═══════════════════════════════════════════════════════════
             const threshold = (window.CYP_SETTINGS?.effectiveDoseThreshold ?? 0.25) * 100;
             const exceedsThreshold = Math.abs(percentChange) >= threshold;
             
-            // If change is below threshold, display as no change
             if (!exceedsThreshold) {
                 return `
                     <div class="ci-dose-card">
                         <div class="ci-drug-name">${drugName}</div>
-                        <div class="ci-row">
-                            <span class="ci-label">Input Dose</span>
-                            <span class="ci-value">${originalDose} ${unit || 'mg'}</span>
+                        <div class="ci-card-grid">
+                            <div class="ci-left-col">
+                                <div class="ci-data-row">
+                                    <div class="ci-data-label">Input Dose</div>
+                                    <div class="ci-data-value">${originalDose} ${unit || 'mg'}</div>
+                                </div>
+                                <div class="ci-data-row">
+                                    <div class="ci-data-label">Predicted Effective Dose</div>
+                                    <div class="ci-effective-dose">${originalDose} ${unit || 'mg'}</div>
+                                </div>
+                                <div class="ci-data-row">
+                                    <div class="ci-data-label">Δ Exposure</div>
+                                    <div class="ci-delta delta-low">Change <${threshold}%</div>
+                                </div>
+                            </div>
+                            <div class="ci-right-col">
+                                <div class="ci-mech-block">
+                                    <div class="ci-driver">Driver: Minimal interaction</div>
+                                    <div class="ci-context">Change below clinical threshold</div>
+                                    <div class="ci-action">Prescribed dose appropriate.</div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="ci-effective-dose">${originalDose} ${unit || 'mg'}</div>
-                        <div class="ci-delta delta-low">Change <${threshold}%</div>
-                        <div class="ci-action">Prescribed dose appropriate as-is.</div>
                     </div>
                 `;
             }
@@ -11095,7 +11122,6 @@ render();
             const effectiveDose = doseCalc.effectiveDose || originalDose;
             const absPercentChange = Math.abs(percentChange);
             
-            // Determine delta class based on magnitude
             let deltaClass = 'delta-low';
             if (absPercentChange > 75) {
                 deltaClass = 'delta-high';
@@ -11104,22 +11130,21 @@ render();
             }
             
             const changeDirection = multiplier > 1 ? '↑' : '↓';
-            const deltaText = `${changeDirection} ${absPercentChange.toFixed(0)}% ${multiplier > 1 ? 'increase' : 'decrease'}`;
+            const deltaText = `${changeDirection} ${absPercentChange.toFixed(0)}%`;
             
-            // Build mechanism driver text
             let driverText = '';
             let contextText = '';
             let actionText = '';
             
             if (doseCalc.fmCalculationUsed && doseCalc.fmDetails) {
                 driverText = 'fm-adjusted calculation';
-                contextText = `Metabolized via multiple pathways (${doseCalc.fmDetails.confidence || 'moderate'} confidence)`;
+                contextText = `Multi-pathway metabolism (${doseCalc.fmDetails.confidence || 'moderate'} confidence)`;
                 actionText = multiplier > 1 ? 
-                    'Consider dose reduction or increased monitoring for adverse effects.' :
-                    'Monitor for reduced efficacy; dose increase may be needed.';
+                    'Consider dose reduction or monitoring.' :
+                    'Monitor efficacy; adjustment may be needed.';
             } else {
                 driverText = affectingDrugNames && affectingDrugNames.length > 0 ? 
-                    `Interaction with ${affectingDrugNames.map(d => capitalizeFirst(d)).join(', ')}` :
+                    `${affectingDrugNames.map(d => capitalizeFirst(d)).join(', ')}` :
                     'Drug-drug interaction';
                 contextText = multiplier > 1 ? 
                     'Enzyme inhibition reduces clearance' :
@@ -11131,15 +11156,29 @@ render();
             
             let html = `<div class="ci-dose-card">`;
             html += `<div class="ci-drug-name">${drugName}</div>`;
-            html += `<div class="ci-row">`;
-            html += `<span class="ci-label">Input Dose</span>`;
-            html += `<span class="ci-value">${originalDose} ${unit || 'mg'}</span>`;
+            html += `<div class="ci-card-grid">`;
+            html += `<div class="ci-left-col">`;
+            html += `<div class="ci-data-row">`;
+            html += `<div class="ci-data-label">Input Dose</div>`;
+            html += `<div class="ci-data-value">${originalDose} ${unit || 'mg'}</div>`;
             html += `</div>`;
+            html += `<div class="ci-data-row">`;
+            html += `<div class="ci-data-label">Predicted Effective Dose</div>`;
             html += `<div class="ci-effective-dose">${effectiveDose.toFixed(1)} ${unit || 'mg'}</div>`;
+            html += `</div>`;
+            html += `<div class="ci-data-row">`;
+            html += `<div class="ci-data-label">Δ Exposure</div>`;
             html += `<div class="ci-delta ${deltaClass}">${deltaText}</div>`;
+            html += `</div>`;
+            html += `</div>`;
+            html += `<div class="ci-right-col">`;
+            html += `<div class="ci-mech-block">`;
             html += `<div class="ci-driver">Driver: ${driverText}</div>`;
             html += `<div class="ci-context">${contextText}</div>`;
             html += `<div class="ci-action">${actionText}</div>`;
+            html += `</div>`;
+            html += `</div>`;
+            html += `</div>`;
             html += `</div>`;
             
             return html;
