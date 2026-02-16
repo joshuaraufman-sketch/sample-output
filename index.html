@@ -11053,11 +11053,15 @@ render();
         function renderDoseImpactCard(drugName, originalDose, unit, doseCalc, affectingDrugNames) {
             if (!doseCalc) {
                 return `
-                    <div class="dose-impact-card dose-no-change">
-                        <div class="dose-impact-drug-name">${drugName}</div>
-                        <div class="dose-impact-value">${originalDose}</div>
-                        <div class="dose-impact-label">NO CHANGE EXPECTED</div>
-                        <div class="dose-impact-original" style="margin-top: 8px; font-size: 12px; color: #8b8fa3;">✓ ${originalDose} mg prescribed</div>
+                    <div class="ci-dose-card">
+                        <div class="ci-drug-name">${drugName}</div>
+                        <div class="ci-row">
+                            <span class="ci-label">Input Dose</span>
+                            <span class="ci-value">${originalDose} ${unit || 'mg'}</span>
+                        </div>
+                        <div class="ci-effective-dose">${originalDose} ${unit || 'mg'}</div>
+                        <div class="ci-delta delta-low">No change expected</div>
+                        <div class="ci-action">Prescribed dose appropriate as-is.</div>
                     </div>
                 `;
             }
@@ -11069,91 +11073,75 @@ render();
             // ═══════════════════════════════════════════════════════════
             // EFFECTIVE DOSE THRESHOLD HOOK
             // ═══════════════════════════════════════════════════════════
-            // Defensive check: ensure settings object exists, fallback to 25% default
             const threshold = (window.CYP_SETTINGS?.effectiveDoseThreshold ?? 0.25) * 100;
             const exceedsThreshold = Math.abs(percentChange) >= threshold;
             
-            // If change is below threshold, display as "NO CHANGE EXPECTED"
+            // If change is below threshold, display as no change
             if (!exceedsThreshold) {
                 return `
-                    <div class="dose-impact-card dose-no-change">
-                        <div class="dose-impact-drug-name">${drugName}</div>
-                        <div class="dose-impact-value">${originalDose}</div>
-                        <div class="dose-impact-label">NO CHANGE EXPECTED</div>
-                        <div class="dose-impact-original" style="margin-top: 8px; font-size: 12px; color: #8b8fa3;">✓ ${originalDose} mg prescribed (change <${threshold}%)</div>
+                    <div class="ci-dose-card">
+                        <div class="ci-drug-name">${drugName}</div>
+                        <div class="ci-row">
+                            <span class="ci-label">Input Dose</span>
+                            <span class="ci-value">${originalDose} ${unit || 'mg'}</span>
+                        </div>
+                        <div class="ci-effective-dose">${originalDose} ${unit || 'mg'}</div>
+                        <div class="ci-delta delta-low">Change <${threshold}%</div>
+                        <div class="ci-action">Prescribed dose appropriate as-is.</div>
                     </div>
                 `;
             }
             
-            const changeClass = multiplier > 1.1 ? 'dose-increase' :
-                               multiplier < 0.9 ? 'dose-decrease' : 'dose-no-change';
-            
             const effectiveDose = doseCalc.effectiveDose || originalDose;
-            const changeDirection = multiplier > 1 ? '▲' : multiplier < 1 ? '▼' : '→';
-            const changeLabel = multiplier > 1 ? 'EFFECTIVE DOSE ↑' : multiplier < 1 ? 'EFFECTIVE DOSE ↓' : 'NO CHANGE EXPECTED';
+            const absPercentChange = Math.abs(percentChange);
             
-            let html = `<div class="dose-impact-card ${changeClass}">`;
-            html += `<div class="dose-impact-drug-name">${drugName}</div>`;
-            html += `<div class="dose-impact-value">${effectiveDose.toFixed(1)}</div>`;
-            html += `<div class="dose-impact-label">☑️ ${changeLabel}</div>`;
-            
-            // Show percentage change and original dose
-            if (Math.abs(percentChange) > 0.5) {
-                html += `<div class="dose-impact-detail" style="margin-top: 8px; font-size: 13px; font-weight: 600; color: ${multiplier > 1 ? '#dc2626' : '#2563eb'};">`;
-                html += `${changeDirection} ${Math.abs(percentChange).toFixed(0)}% ${multiplier > 1 ? 'increase' : 'decrease'} · ${originalDose} mg prescribed`;
-                html += `</div>`;
-            } else {
-                html += `<div class="dose-impact-detail" style="margin-top: 8px; font-size: 13px; color: #8b8fa3;">✓ ${originalDose} mg prescribed</div>`;
+            // Determine delta class based on magnitude
+            let deltaClass = 'delta-low';
+            if (absPercentChange > 75) {
+                deltaClass = 'delta-high';
+            } else if (absPercentChange > 25) {
+                deltaClass = 'delta-mid';
             }
             
-            // Show fm-adjusted details if available
+            const changeDirection = multiplier > 1 ? '↑' : '↓';
+            const deltaText = `${changeDirection} ${absPercentChange.toFixed(0)}% ${multiplier > 1 ? 'increase' : 'decrease'}`;
+            
+            // Build mechanism driver text
+            let driverText = '';
+            let contextText = '';
+            let actionText = '';
+            
             if (doseCalc.fmCalculationUsed && doseCalc.fmDetails) {
-                html += `<div class="dose-impact-breakdown" style="margin-top: 12px; padding: 10px; background: rgba(0,0,0,0.02); border-radius: 6px; font-size: 12px;">`;
-                html += `<span style="font-weight: 600; color: #667eea;">fm-adjusted</span>`;
-                html += ` <span style="color: #b45309;">[${doseCalc.fmDetails.confidence || 'Medium'}]</span>`;
-                
-                // Show enzyme contributions (enzymeContributions is the actual property)
-                const enzymeContributions = doseCalc.fmDetails.enzymeContributions || {};
-                let enzymeText = '';
-                
-                Object.entries(enzymeContributions).forEach(([enzyme, contribution]) => {
-                    if (contribution && contribution.fm && contribution.fm > 0.005) {
-                        const percentage = Math.round(contribution.fm * 100);
-                        if (percentage > 0) {
-                            if (enzymeText) enzymeText += ' • ';
-                            enzymeText += `${enzyme}: ${percentage}%`;
-                        }
-                    }
-                });
-                
-                // Show remainingFm (other pathways)
-                if (doseCalc.fmDetails.remainingFm && doseCalc.fmDetails.remainingFm > 0.5) {
-                    const otherPercent = Math.round(doseCalc.fmDetails.remainingFm);
-                    if (otherPercent > 0) {
-                        if (enzymeText) enzymeText += ' • ';
-                        enzymeText += `Other: ${otherPercent}%`;
-                    }
-                }
-                
-                if (enzymeText) {
-                    html += ` ○ ${enzymeText}`;
-                }
-                
-                html += `</div>`;
+                driverText = 'fm-adjusted calculation';
+                contextText = `Metabolized via multiple pathways (${doseCalc.fmDetails.confidence || 'moderate'} confidence)`;
+                actionText = multiplier > 1 ? 
+                    'Consider dose reduction or increased monitoring for adverse effects.' :
+                    'Monitor for reduced efficacy; dose increase may be needed.';
+            } else {
+                driverText = affectingDrugNames && affectingDrugNames.length > 0 ? 
+                    `Interaction with ${affectingDrugNames.map(d => capitalizeFirst(d)).join(', ')}` :
+                    'Drug-drug interaction';
+                contextText = multiplier > 1 ? 
+                    'Enzyme inhibition reduces clearance' :
+                    'Enzyme induction increases clearance';
+                actionText = multiplier > 1 ?
+                    'Consider dose reduction or close monitoring.' :
+                    'Monitor therapeutic effect; dose adjustment may be needed.';
             }
             
-            // Show which specific drugs are affecting this one
-            if (Math.abs(percentChange) > 0.5) {
-                html += `<div class="dose-impact-affected" style="margin-top: 8px; font-size: 12px; color: #8b8fa3;">`;
-                if (affectingDrugNames && affectingDrugNames.length > 0) {
-                    html += `Affected by: <span style="color: #dc2626; font-weight: 500;">${affectingDrugNames.map(d => capitalizeFirst(d)).join(', ')}</span>`;
-                } else {
-                    html += `Affected by: <span style="color: #666; font-weight: 500;">Coadministered drug(s)</span>`;
-                }
-                html += `</div>`;
-            }
-            
+            let html = `<div class="ci-dose-card">`;
+            html += `<div class="ci-drug-name">${drugName}</div>`;
+            html += `<div class="ci-row">`;
+            html += `<span class="ci-label">Input Dose</span>`;
+            html += `<span class="ci-value">${originalDose} ${unit || 'mg'}</span>`;
             html += `</div>`;
+            html += `<div class="ci-effective-dose">${effectiveDose.toFixed(1)} ${unit || 'mg'}</div>`;
+            html += `<div class="ci-delta ${deltaClass}">${deltaText}</div>`;
+            html += `<div class="ci-driver">Driver: ${driverText}</div>`;
+            html += `<div class="ci-context">${contextText}</div>`;
+            html += `<div class="ci-action">${actionText}</div>`;
+            html += `</div>`;
+            
             return html;
         }
         
