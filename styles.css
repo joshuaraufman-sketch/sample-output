@@ -500,9 +500,10 @@ body {
 }
 
 
-/* ============================================================
-   Genotype Modifier (Optional) - UI Restore
-   ============================================================ */
+/* =========================
+   Genotype Modifier (Optional)
+   (UI-only restoration/wiring)
+   ========================= */
 .genotype-modifier {
   padding: 18px 24px;
   border-bottom: 1px solid var(--border-subtle);
@@ -513,7 +514,6 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
 }
 
 .gm-text h3 {
@@ -526,19 +526,4 @@ body {
   margin: 4px 0 0;
   font-size: 13px;
   color: #667085;
-}
-
-.gm-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: #344054;
-  user-select: none;
-}
-
-.gm-toggle input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--brand-primary);
 }
