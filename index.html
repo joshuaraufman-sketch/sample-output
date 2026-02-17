@@ -2211,6 +2211,21 @@
                 </div>
             </div>
             </div><!-- end section-input -->
+
+            <!-- Genotype Modifier (Optional) -->
+            <section class="genotype-modifier" id="genotype-modifier">
+              <div class="gm-header">
+                <div class="gm-text">
+                  <h3>Genotype Modifier (Optional)</h3>
+                  <p>Baseline metabolic adjustments based on pharmacogenotype.</p>
+                </div>
+                <label class="gm-toggle" for="pgx-enable">
+                  <input type="checkbox" id="pgx-enable">
+                  <span>Enable</span>
+                </label>
+              </div>
+            </section>
+
             <div class="results" id="results"></div>
             
             <!-- QT Prolongation Potential Summary -->
@@ -13331,7 +13346,59 @@ render();
             })();
         }
 
-    </script>
+    
+        /* ============================================================
+           Genotype Modifier (Optional) - UI Restore (no PGx logic changes)
+           ============================================================ */
+        (function initGenotypeModifierOnce() {
+            function syncInitialState(checkbox) {
+                const enabled =
+                    (window.CYP_SETTINGS && typeof window.CYP_SETTINGS.pgxEnabled === 'boolean')
+                        ? window.CYP_SETTINGS.pgxEnabled
+                        : !window.disablePGX;
+
+                checkbox.checked = !!enabled;
+                window.disablePGX = !checkbox.checked;
+            }
+
+            function bind() {
+                const checkbox = document.getElementById('pgx-enable');
+                if (!checkbox || checkbox.__bound) return;
+                checkbox.__bound = true;
+
+                syncInitialState(checkbox);
+
+                checkbox.addEventListener('change', (e) => {
+                    const enabled = !!e.target.checked;
+
+                    window.disablePGX = !enabled;
+                    window.CYP_SETTINGS = window.CYP_SETTINGS || {};
+                    window.CYP_SETTINGS.pgxEnabled = enabled;
+
+                    try {
+                        localStorage.setItem('CYP_SETTINGS', JSON.stringify(window.CYP_SETTINGS));
+                    } catch (_) {}
+
+                    if (!enabled) {
+                        window.userGenotype = {};
+                    }
+
+                    if (typeof window.checkInteraction === 'function') {
+                        window.checkInteraction();
+                    } else if (typeof window.displayResults === 'function') {
+                        try { window.displayResults(); } catch (_) {}
+                    }
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bind);
+            } else {
+                bind();
+            }
+        })();
+
+</script>
 
 </body>
 </html>

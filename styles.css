@@ -500,106 +500,45 @@ body {
 }
 
 
-/* ───────────────────────────────────────────────────────────
-   PAIRWISE MATRIX TOOLTIP (NEW)
-   ─────────────────────────────────────────────────────────── */
-.matrix-tooltip {
-  position: absolute;
-  background: #1D2939;
-  color: #FFFFFF;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 13px;
-  max-width: 260px;
-  line-height: 1.4;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 150ms ease;
-  z-index: 9999;
+/* ============================================================
+   Genotype Modifier (Optional) - UI Restore
+   ============================================================ */
+.genotype-modifier {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: #fff;
 }
 
-.matrix-tooltip.visible {
-  opacity: 1;
-}
-
-/* ───────────────────────────────────────────────────────────
-   INTERACTION INTELLIGENCE (Unified Wrapper)
-   ─────────────────────────────────────────────────────────── */
-.interaction-intelligence {
-  background: #FFFFFF;
-  border: 1px solid var(--border-subtle);
-  border-radius: 14px;
-  padding: 24px;
-  margin-bottom: 24px;
-}
-
-
-/* =========================
-   STRiC CALCULATOR MODAL
-   Inserted by Code Copilot
-   ========================= */
-.stric-modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.55);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-}
-
-.stric-modal.active {
+.gm-header {
   display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
 }
 
-.stric-modal-content {
-  width: 90%;
-  height: 85%;
-  background: #000;
-  border-radius: 12px;
-  overflow: hidden;
-  position: relative;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
-}
-
-.stric-modal-content iframe {
-  width: 100%;
-  height: 100%;
-  border: none;
-}
-
-.stric-close {
-  position: absolute;
-  top: 10px;
-  right: 14px;
-  font-size: 24px;
-  background: transparent;
-  border: none;
-  color: white;
-  cursor: pointer;
-  z-index: 10;
-}
-
-/* Link in STRiC card header (kept minimal to match existing aux tool links) */
-.aux-tool-link {
-  color: rgba(255,255,255,0.9);
-  font-size: 13px;
+.gm-text h3 {
+  margin: 0;
+  font-size: 16px;
   font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
 }
 
-.aux-tool-link:hover {
-  text-decoration: underline;
+.gm-text p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #667085;
 }
 
-
-/* STRiC link inside expanded panel (header link style is white; panel needs readable color) */
-.stric-link-row .aux-tool-link {
-  color: var(--brand-primary);
+.gm-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #344054;
+  user-select: none;
 }
 
-.stric-link-row .aux-tool-link:hover {
-  text-decoration: underline;
+.gm-toggle input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--brand-primary);
 }
