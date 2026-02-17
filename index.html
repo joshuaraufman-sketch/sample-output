@@ -2222,6 +2222,7 @@
                 <label class="gm-toggle" for="pgx-enable">
                   <input type="checkbox" id="pgx-enable">
                   <span>Enable</span>
+                  <span id="pgx-active-badge" style="margin-left:10px;font-size:12px;font-weight:600;color:#027A48;background:#ECFDF3;border:1px solid #ABEFC6;padding:2px 8px;border-radius:999px;visibility:hidden;">PGx Active</span>
                 </label>
               </div>
             </section>
@@ -2739,7 +2740,57 @@
             injectMatrixBadges();
         }
 
-        function injectMatrixBadges() {
+        
+/* ============================================================
+   PGx UI wiring helpers (UI-only; no PGx math changes)
+   - Mount/unmount GenotypePanel into #pgx-panel-container
+   - Keep Settings toggle (#pgxToggle) and header toggle (#pgx-enable) in sync
+   ============================================================ */
+function ensurePGxPanelState() {
+    const container = document.getElementById('pgx-panel-container');
+    if (!container) return;
+
+    const enabled = !window.disablePGX;
+    setPgxActiveBadge(enabled);
+
+    // Hide when disabled
+    container.style.display = enabled ? 'block' : 'none';
+
+    if (!enabled) {
+        if (typeof ReactDOM !== 'undefined' && typeof ReactDOM.unmountComponentAtNode === 'function') {
+            try { ReactDOM.unmountComponentAtNode(container); } catch (_) {}
+        }
+        return;
+    }
+
+    // Mount when enabled
+    if (typeof mountPGxComponents === 'function') {
+        try { mountPGxComponents(); } catch (_) {}
+    }
+}
+
+
+function setPgxActiveBadge(enabled) {
+    const badge = document.getElementById('pgx-active-badge');
+    if (!badge) return;
+    badge.style.visibility = enabled ? 'visible' : 'hidden';
+    badge.setAttribute('aria-hidden', enabled ? 'false' : 'true');
+}
+
+function syncPgxToggles(enabled) {
+    const gmToggle = document.getElementById('pgx-enable');
+    if (gmToggle && gmToggle.checked !== enabled) gmToggle.checked = enabled;
+
+    const settingsToggle = document.getElementById('pgxToggle');
+    if (settingsToggle && settingsToggle.checked !== enabled) settingsToggle.checked = enabled;
+
+    const label = document.getElementById('pgxLabel');
+    if (label) label.textContent = enabled ? 'Pharmacogenomics Enabled' : 'Enable Pharmacogenomics';
+
+    setPgxActiveBadge(enabled);
+}
+
+function injectMatrixBadges() {
             const matrixCells = document.querySelectorAll('[data-interaction-cell]');
             matrixCells.forEach(cell => {
                 if (window.__lastComputedResult?.driverBreakdown?.genotype >= 0.15) {
@@ -8217,6 +8268,8 @@ render();
             window.disablePGX = !enabled;
             saveSettings();
             // Update label
+            syncPgxToggles(enabled);
+            ensurePGxPanelState();
             document.getElementById('pgxLabel').textContent = enabled ? 'Pharmacogenomics Enabled' : 'Enable Pharmacogenomics';
             // Trigger recalculation
             if (typeof window.checkInteraction === 'function') {
@@ -8792,14 +8845,18 @@ render();
             const isMultiMode = document.getElementById('multiDrugMode').checked;
             const resultsDiv = document.getElementById('results');
             
-            // Create PGx panel container if it doesn't exist
+            // Create PGx panel container if it doesn't exist (mounted only when PGx enabled)
             if (!document.getElementById('pgx-panel-container')) {
                 const pgxContainer = document.createElement('div');
                 pgxContainer.id = 'pgx-panel-container';
-                resultsDiv.parentElement.insertBefore(pgxContainer, resultsDiv);
+                const gm = document.querySelector('.genotype-modifier');
+                if (gm) {
+                    gm.appendChild(pgxContainer);
+                } else {
+                    resultsDiv.parentElement.insertBefore(pgxContainer, resultsDiv);
+                }
             }
-            
-            console.log("  Mode:", isMultiMode ? "MULTI-DRUG" : "TWO-DRUG");
+console.log("  Mode:", isMultiMode ? "MULTI-DRUG" : "TWO-DRUG");
             console.log("  Multi-drug checkbox checked:", isMultiMode);
 
             if (isMultiMode) {
@@ -8808,6 +8865,7 @@ render();
                 checkTwoDrugInteraction();
             }
             
+            ensurePGxPanelState();
             // Save to recent searches after running check
             saveRecentSearch();
         }
@@ -13368,14 +13426,23 @@ render();
 
                 syncInitialState(checkbox);
 
+                syncPgxToggles(!window.disablePGX);
+                ensurePGxPanelState();
+
                 checkbox.addEventListener('change', (e) => {
                     const enabled = !!e.target.checked;
 
-                    window.disablePGX = !enabled;
-                    window.CYP_SETTINGS = window.CYP_SETTINGS || {};
-                    window.CYP_SETTINGS.pgxEnabled = enabled;
+                    if (typeof window.updatePgxSetting === 'function') {
+                        window.updatePgxSetting(enabled);
+                    } else {
+                        window.disablePGX = !enabled;
+                        window.CYP_SETTINGS = window.CYP_SETTINGS || {};
+                        window.CYP_SETTINGS.pgxEnabled = enabled;
+}
 
-                    try {
+                    syncPgxToggles(enabled);
+                    ensurePGxPanelState();
+try {
                         localStorage.setItem('CYP_SETTINGS', JSON.stringify(window.CYP_SETTINGS));
                     } catch (_) {}
 
@@ -13383,11 +13450,14 @@ render();
                         window.userGenotype = {};
                     }
 
-                    if (typeof window.checkInteraction === 'function') {
-                        window.checkInteraction();
-                    } else if (typeof window.displayResults === 'function') {
-                        try { window.displayResults(); } catch (_) {}
+                    if (typeof window.updatePgxSetting !== 'function') {
+                        if (typeof window.checkInteraction === 'function') {
+                            window.checkInteraction();
+                        } else if (typeof window.displayResults === 'function') {
+                            try { window.displayResults(); } catch (_) {}
+                        }
                     }
+                    ensurePGxPanelState();
                 });
             }
 
