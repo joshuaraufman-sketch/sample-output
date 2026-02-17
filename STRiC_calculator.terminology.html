@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STRiC - Serotonin Toxicity Risk Calculator</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #141824;
+            --bg-card: #1a1f2e;
+            --border: #2a3142;
+            --text-primary: #e8eaed;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            
+            --accent-primary: #00d4ff;
+            --accent-secondary: #0ea5e9;
+            
+            --risk-minimal: #10b981;
+            --risk-low: #22c55e;
+            --risk-moderate: #f59e0b;
+            --risk-high: #ef4444;
+            --risk-severe: #dc2626;
+            
+            --gradient-blue: linear-gradient(135deg, #0ea5e9 0%, #00d4ff 100%);
+            --gradient-risk: linear-gradient(90deg, 
+                var(--risk-minimal) 0%, 
+                var(--risk-low) 25%,
+                var(--risk-moderate) 50%, 
+                var(--risk-high) 75%, 
+                var(--risk-severe) 100%);
+        }
+
+        body {
+            font-family: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 3rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: var(--gradient-blue);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: -0.02em;
+        }
+
+        .header .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .header .version {
+            display: inline-block;
+            margin-left: 1rem;
+            padding: 0.25rem 0.75rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-primary);
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-secondary);
+        }
+
+        .card-header {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Medication Input */
+        .med-input-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .med-input-group {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 0.75rem;
+            align-items: end;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        select, input[type="number"] {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: 'Work Sans', sans-serif;
+            transition: all 0.2s ease;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        input[type="number"] {
+            width: 100%;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .btn-primary {
+            background: var(--gradient-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-danger {
+            background: var(--risk-high);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: var(--risk-severe);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .btn-icon {
+            padding: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Medication List */
+        .med-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .med-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .med-item:hover {
+            border-color: var(--accent-secondary);
+        }
+
+        .med-info {
+            flex: 1;
+        }
+
+        .med-name {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+            text-transform: capitalize;
+        }
+
+        .med-dose {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .med-mechanisms {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .mechanism-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .mechanism-sert {
+            background: rgba(14, 165, 233, 0.2);
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-secondary);
+        }
+
+        .mechanism-mao {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--risk-high);
+            border: 1px solid var(--risk-high);
+        }
+
+        .mechanism-release {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--risk-moderate);
+            border: 1px solid var(--risk-moderate);
+        }
+
+        /* CYP Modifiers */
+        .cyp-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .cyp-header {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .cyp-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .cyp-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--accent-primary);
+        }
+
+        .cyp-label {
+            font-size: 0.875rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Risk Dashboard */
+        .risk-dashboard {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* SLI Gauge */
+        .sli-gauge {
+            text-align: center;
+            padding: 2rem;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 2px solid var(--border);
+        }
+
+        .sli-value {
+            font-size: 4rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .sli-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .risk-bar {
+            height: 12px;
+            background: var(--gradient-risk);
+            border-radius: 6px;
+            margin: 1.5rem 0;
+            position: relative;
+            overflow: visible;
+        }
+
+        .risk-indicator {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 24px;
+            height: 24px;
+            background: white;
+            border: 3px solid var(--bg-card);
+            border-radius: 50%;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .risk-zone {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-top: 1rem;
+        }
+
+        .zone-minimal {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--risk-minimal);
+            border: 2px solid var(--risk-minimal);
+        }
+
+        .zone-low {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--risk-low);
+            border: 2px solid var(--risk-low);
+        }
+
+        .zone-moderate {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--risk-moderate);
+            border: 2px solid var(--risk-moderate);
+        }
+
+        .zone-high {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--risk-high);
+            border: 2px solid var(--risk-high);
+        }
+
+        .zone-severe {
+            background: rgba(220, 38, 38, 0.2);
+            color: var(--risk-severe);
+            border: 2px solid var(--risk-severe);
+            animation: pulse-severe 2s infinite;
+        }
+
+        @keyframes pulse-severe {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .metric-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .metric-unit {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-left: 0.25rem;
+        }
+
+        /* Mechanism Breakdown */
+        .mechanism-breakdown {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .breakdown-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .breakdown-item {
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .breakdown-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .breakdown-name {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .breakdown-value {
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .breakdown-bar {
+            height: 6px;
+            background: var(--bg-card);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .breakdown-fill {
+            height: 100%;
+            background: var(--gradient-blue);
+            transition: width 0.5s ease;
+        }
+
+        /* Clinical Recommendation */
+        .recommendation {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .recommendation-header {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .recommendation-text {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state-subtext {
+            font-size: 0.875rem;
+        }
+
+        /* Disclaimer */
+        .disclaimer {
+            margin-top: 3rem;
+            padding: 1.5rem;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .disclaimer strong {
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            animation: slideIn 0.3s ease forwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 1.75rem;
+            }
+
+            .med-input-group {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // Embedded drug database (subset for demo - expand as needed)
+        const DRUG_DATABASE = {
+            "escitalopram": {
+                "generic_name": "escitalopram",
+                "brand_names": ["Lexapro"],
+                "drug_class": "SSRI",
+                "sert_parameters": {"emax": 0.85, "ec50": 5},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 10, "typical_max": 20, "max_approved": 20},
+                "cyp_metabolism": {"primary": "CYP2C19"}
+            },
+            "citalopram": {
+                "generic_name": "citalopram",
+                "brand_names": ["Celexa"],
+                "drug_class": "SSRI",
+                "sert_parameters": {"emax": 0.83, "ec50": 10},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 20, "typical_max": 40, "max_approved": 40},
+                "cyp_metabolism": {"primary": "CYP2C19"}
+            },
+            "sertraline": {
+                "generic_name": "sertraline",
+                "brand_names": ["Zoloft"],
+                "drug_class": "SSRI",
+                "sert_parameters": {"emax": 0.84, "ec50": 50},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 50, "typical_max": 200, "max_approved": 200},
+                "cyp_metabolism": {"primary": "CYP2B6"}
+            },
+            "fluoxetine": {
+                "generic_name": "fluoxetine",
+                "brand_names": ["Prozac"],
+                "drug_class": "SSRI",
+                "sert_parameters": {"emax": 0.86, "ec50": 15},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 20, "typical_max": 60, "max_approved": 80},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "paroxetine": {
+                "generic_name": "paroxetine",
+                "brand_names": ["Paxil"],
+                "drug_class": "SSRI",
+                "sert_parameters": {"emax": 0.87, "ec50": 12},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 20, "typical_max": 50, "max_approved": 60},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "fluvoxamine": {
+                "generic_name": "fluvoxamine",
+                "brand_names": ["Luvox"],
+                "drug_class": "SSRI",
+                "sert_parameters": {"emax": 0.86, "ec50": 80},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 100, "typical_max": 300, "max_approved": 300},
+                "cyp_metabolism": {"primary": "CYP1A2"}
+            },
+            "venlafaxine": {
+                "generic_name": "venlafaxine",
+                "brand_names": ["Effexor"],
+                "drug_class": "SNRI",
+                "sert_parameters": {"emax": 0.75, "ec50": 75},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 75, "typical_max": 225, "max_approved": 375},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "desvenlafaxine": {
+                "generic_name": "desvenlafaxine",
+                "brand_names": ["Pristiq"],
+                "drug_class": "SNRI",
+                "sert_parameters": {"emax": 0.70, "ec50": 50},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 50, "typical_max": 100, "max_approved": 200},
+                "cyp_metabolism": {"primary": "conjugation"}
+            },
+            "duloxetine": {
+                "generic_name": "duloxetine",
+                "brand_names": ["Cymbalta"],
+                "drug_class": "SNRI",
+                "sert_parameters": {"emax": 0.78, "ec50": 40},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 30, "typical_max": 120, "max_approved": 120},
+                "cyp_metabolism": {"primary": "CYP1A2"}
+            },
+            "phenelzine": {
+                "generic_name": "phenelzine",
+                "brand_names": ["Nardil"],
+                "drug_class": "MAOI",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.90, "ec50": 30},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 45, "typical_max": 90, "max_approved": 90},
+                "cyp_metabolism": {"primary": "acetylation"}
+            },
+            "tranylcypromine": {
+                "generic_name": "tranylcypromine",
+                "brand_names": ["Parnate"],
+                "drug_class": "MAOI",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.92, "ec50": 20},
+                "release_parameters": {"emax": 0.1, "ec50": 30},
+                "dosing": {"typical_min": 20, "typical_max": 60, "max_approved": 60},
+                "cyp_metabolism": {"primary": "acetylation"}
+            },
+            "linezolid": {
+                "generic_name": "linezolid",
+                "brand_names": ["Zyvox"],
+                "drug_class": "antibiotic",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.70, "ec50": 600},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 600, "typical_max": 1200, "max_approved": 1200},
+                "cyp_metabolism": {"primary": "none"}
+            },
+            "tramadol": {
+                "generic_name": "tramadol",
+                "brand_names": ["Ultram"],
+                "drug_class": "opioid",
+                "sert_parameters": {"emax": 0.60, "ec50": 100},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.3, "ec50": 150},
+                "dosing": {"typical_min": 100, "typical_max": 400, "max_approved": 400},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "meperidine": {
+                "generic_name": "meperidine",
+                "brand_names": ["Demerol"],
+                "drug_class": "opioid",
+                "sert_parameters": {"emax": 0.50, "ec50": 100},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.2, "ec50": 150},
+                "dosing": {"typical_min": 50, "typical_max": 150, "max_approved": 600},
+                "cyp_metabolism": {"primary": "CYP2B6"}
+            },
+            "clomipramine": {
+                "generic_name": "clomipramine",
+                "brand_names": ["Anafranil"],
+                "drug_class": "TCA",
+                "sert_parameters": {"emax": 0.82, "ec50": 75},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 100, "typical_max": 250, "max_approved": 250},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "mdma": {
+                "generic_name": "MDMA",
+                "brand_names": ["ecstasy", "molly"],
+                "drug_class": "amphetamine",
+                "sert_parameters": {"emax": 0.40, "ec50": 50},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 4.0, "ec50": 75},
+                "dosing": {"typical_min": 75, "typical_max": 125, "max_approved": null},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "dextromethorphan": {
+                "generic_name": "dextromethorphan",
+                "brand_names": ["Robitussin DM"],
+                "drug_class": "antitussive",
+                "sert_parameters": {"emax": 0.45, "ec50": 60},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.2, "ec50": 100},
+                "dosing": {"typical_min": 30, "typical_max": 120, "max_approved": 120},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "trazodone": {
+                "generic_name": "trazodone",
+                "brand_names": ["Desyrel"],
+                "drug_class": "SARI",
+                "sert_parameters": {"emax": 0.40, "ec50": 150},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 50, "typical_max": 300, "max_approved": 400},
+                "cyp_metabolism": {"primary": "CYP3A4"}
+            },
+            "lithium": {
+                "generic_name": "lithium",
+                "brand_names": ["Lithobid"],
+                "drug_class": "mood stabilizer",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.2, "ec50": 900},
+                "dosing": {"typical_min": 600, "typical_max": 1200, "max_approved": 1800},
+                "cyp_metabolism": {"primary": "none"}
+            },
+            "5htp": {
+                "generic_name": "5-HTP",
+                "brand_names": ["supplement"],
+                "drug_class": "supplement",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.5, "ec50": 100},
+                "dosing": {"typical_min": 50, "typical_max": 200, "max_approved": null},
+                "cyp_metabolism": {"primary": "none"}
+            },
+            "l_tryptophan": {
+                "generic_name": "L-tryptophan",
+                "brand_names": ["supplement"],
+                "drug_class": "supplement",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.3, "ec50": 500},
+                "dosing": {"typical_min": 500, "typical_max": 2000, "max_approved": null},
+                "cyp_metabolism": {"primary": "none"}
+            },
+            "st_johns_wort": {
+                "generic_name": "St. John's Wort",
+                "brand_names": ["supplement"],
+                "drug_class": "herbal",
+                "sert_parameters": {"emax": 0.55, "ec50": 600},
+                "mao_parameters": {"emax": 0.15, "ec50": 900},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 300, "typical_max": 900, "max_approved": null},
+                "cyp_metabolism": {"primary": "none"}
+            },
+            "cyclobenzaprine": {
+                "generic_name": "cyclobenzaprine",
+                "brand_names": ["Flexeril"],
+                "drug_class": "muscle relaxant",
+                "sert_parameters": {"emax": 0.35, "ec50": 20},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 5, "typical_max": 30, "max_approved": 30},
+                "cyp_metabolism": {"primary": "CYP1A2"}
+            },
+            "metoclopramide": {
+                "generic_name": "metoclopramide",
+                "brand_names": ["Reglan"],
+                "drug_class": "antiemetic",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 10, "typical_max": 40, "max_approved": 40},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "ondansetron": {
+                "generic_name": "ondansetron",
+                "brand_names": ["Zofran"],
+                "drug_class": "antiemetic",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 8, "typical_max": 24, "max_approved": 24},
+                "cyp_metabolism": {"primary": "CYP3A4"}
+            },
+            "ziprasidone": {
+                "generic_name": "ziprasidone",
+                "brand_names": ["Geodon"],
+                "drug_class": "antipsychotic",
+                "sert_parameters": {"emax": 0.25, "ec50": 80},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 40, "typical_max": 160, "max_approved": 160},
+                "cyp_metabolism": {"primary": "CYP3A4"}
+            },
+            "quetiapine": {
+                "generic_name": "quetiapine",
+                "brand_names": ["Seroquel"],
+                "drug_class": "antipsychotic",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 150, "typical_max": 800, "max_approved": 800},
+                "cyp_metabolism": {"primary": "CYP3A4"}
+            },
+            "risperidone": {
+                "generic_name": "risperidone",
+                "brand_names": ["Risperdal"],
+                "drug_class": "antipsychotic",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 2, "typical_max": 6, "max_approved": 16},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "olanzapine": {
+                "generic_name": "olanzapine",
+                "brand_names": ["Zyprexa"],
+                "drug_class": "antipsychotic",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 10, "typical_max": 20, "max_approved": 20},
+                "cyp_metabolism": {"primary": "CYP1A2"}
+            },
+            "aripiprazole": {
+                "generic_name": "aripiprazole",
+                "brand_names": ["Abilify"],
+                "drug_class": "antipsychotic",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 10, "typical_max": 30, "max_approved": 30},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "lsd": {
+                "generic_name": "LSD",
+                "brand_names": ["lysergic acid diethylamide"],
+                "drug_class": "psychedelic",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.15, "ec50": 0.1},
+                "dosing": {"typical_min": 0.05, "typical_max": 0.2, "max_approved": null},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "psilocybin": {
+                "generic_name": "psilocybin",
+                "brand_names": ["magic mushrooms"],
+                "drug_class": "psychedelic",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.2, "ec50": 15},
+                "dosing": {"typical_min": 10, "typical_max": 30, "max_approved": null},
+                "cyp_metabolism": {"primary": "none"}
+            },
+            "cocaine": {
+                "generic_name": "cocaine",
+                "brand_names": [],
+                "drug_class": "stimulant",
+                "sert_parameters": {"emax": 0.70, "ec50": 100},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.3, "ec50": 150},
+                "dosing": {"typical_min": 20, "typical_max": 100, "max_approved": null},
+                "cyp_metabolism": {"primary": "esterase"}
+            },
+            "fentanyl": {
+                "generic_name": "fentanyl",
+                "brand_names": ["Duragesic"],
+                "drug_class": "opioid",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 0.025, "typical_max": 0.1, "max_approved": 0.8},
+                "cyp_metabolism": {"primary": "CYP3A4"}
+            },
+            "methadone": {
+                "generic_name": "methadone",
+                "brand_names": ["Dolophine"],
+                "drug_class": "opioid",
+                "sert_parameters": {"emax": 0.40, "ec50": 80},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.1, "ec50": 100},
+                "dosing": {"typical_min": 20, "typical_max": 120, "max_approved": 120},
+                "cyp_metabolism": {"primary": "CYP3A4"}
+            },
+            "tapentadol": {
+                "generic_name": "tapentadol",
+                "brand_names": ["Nucynta"],
+                "drug_class": "opioid",
+                "sert_parameters": {"emax": 0.45, "ec50": 100},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.15, "ec50": 150},
+                "dosing": {"typical_min": 50, "typical_max": 250, "max_approved": 500},
+                "cyp_metabolism": {"primary": "UGT"}
+            },
+            "oxycodone": {
+                "generic_name": "oxycodone",
+                "brand_names": ["OxyContin"],
+                "drug_class": "opioid",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 10, "typical_max": 80, "max_approved": 160},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "hydromorphone": {
+                "generic_name": "hydromorphone",
+                "brand_names": ["Dilaudid"],
+                "drug_class": "opioid",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 2, "typical_max": 8, "max_approved": 32},
+                "cyp_metabolism": {"primary": "UGT"}
+            },
+            "nefazodone": {
+                "generic_name": "nefazodone",
+                "brand_names": ["Serzone"],
+                "drug_class": "SARI",
+                "sert_parameters": {"emax": 0.65, "ec50": 200},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 200, "typical_max": 600, "max_approved": 600},
+                "cyp_metabolism": {"primary": "CYP3A4"}
+            },
+            "imipramine": {
+                "generic_name": "imipramine",
+                "brand_names": ["Tofranil"],
+                "drug_class": "TCA",
+                "sert_parameters": {"emax": 0.75, "ec50": 100},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 100, "typical_max": 300, "max_approved": 300},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "amitriptyline": {
+                "generic_name": "amitriptyline",
+                "brand_names": ["Elavil"],
+                "drug_class": "TCA",
+                "sert_parameters": {"emax": 0.78, "ec50": 75},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 50, "typical_max": 150, "max_approved": 300},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "nortriptyline": {
+                "generic_name": "nortriptyline",
+                "brand_names": ["Pamelor"],
+                "drug_class": "TCA",
+                "sert_parameters": {"emax": 0.55, "ec50": 75},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 50, "typical_max": 150, "max_approved": 150},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "desipramine": {
+                "generic_name": "desipramine",
+                "brand_names": ["Norpramin"],
+                "drug_class": "TCA",
+                "sert_parameters": {"emax": 0.35, "ec50": 100},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 100, "typical_max": 300, "max_approved": 300},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "doxepin": {
+                "generic_name": "doxepin",
+                "brand_names": ["Silenor"],
+                "drug_class": "TCA",
+                "sert_parameters": {"emax": 0.70, "ec50": 100},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 25, "typical_max": 300, "max_approved": 300},
+                "cyp_metabolism": {"primary": "CYP2D6"}
+            },
+            "buspirone": {
+                "generic_name": "buspirone",
+                "brand_names": ["BuSpar"],
+                "drug_class": "anxiolytic",
+                "sert_parameters": {"emax": 0.0, "ec50": null},
+                "mao_parameters": {"emax": 0.0, "ec50": null},
+                "release_parameters": {"emax": 0.0, "ec50": null},
+                "dosing": {"typical_min": 15, "typical_max": 60, "max_approved": 60},
+                "cyp_metabolism": {"primary": "CYP3A4"}
+            }
+        };
+
+        // Model constants
+        const MODEL_CONSTANTS = {
+            K_D: 2.0,
+            HILL_N: 3.0,
+            ACTIVATION_EC50: 0.7,
+            RISK_K: 8.0,
+            RISK_THRESHOLD: 0.5
+        };
+
+        // Calculator functions
+        const calculateEmaxEffect = (dose, emax, ec50) => {
+            if (!ec50 || emax === 0) return 0;
+            return (emax * dose) / (ec50 + dose);
+        };
+
+        const calculateSLI = (medications) => {
+            let sertEffects = [];
+            let maoEffects = [];
+            let releaseTotal = 0;
+
+            medications.forEach(med => {
+                const drug = DRUG_DATABASE[med.drug];
+                if (!drug) return;
+
+                const effectiveDose = med.dose * med.cypMultiplier;
+
+                const sertEffect = calculateEmaxEffect(
+                    effectiveDose,
+                    drug.sert_parameters.emax,
+                    drug.sert_parameters.ec50
+                );
+                if (sertEffect > 0) sertEffects.push(sertEffect);
+
+                const maoEffect = calculateEmaxEffect(
+                    effectiveDose,
+                    drug.mao_parameters.emax,
+                    drug.mao_parameters.ec50
+                );
+                if (maoEffect > 0) maoEffects.push(maoEffect);
+
+                const releaseEffect = calculateEmaxEffect(
+                    effectiveDose,
+                    drug.release_parameters.emax,
+                    drug.release_parameters.ec50
+                );
+                releaseTotal += releaseEffect;
+            });
+
+            const maxSert = sertEffects.length > 0 ? Math.max(...sertEffects) : 0;
+            const maxMao = maoEffects.length > 0 ? Math.max(...maoEffects) : 0;
+
+            const R = 1.0 + releaseTotal;
+            const T = 1.0 - maxSert;
+            const M = 1.0 - maxMao;
+
+            const denominator = T + M;
+            if (denominator < 0.01) return { sli: 99.9, R, T, M, maxSert, maxMao };
+
+            return {
+                sli: R / denominator,
+                R,
+                T,
+                M,
+                maxSert,
+                maxMao,
+                releaseTotal
+            };
+        };
+
+        const calculateRisk = (sli, medications, sliData) => {
+            const occupancy = sli / (sli + MODEL_CONSTANTS.K_D);
+            
+            const numerator = Math.pow(occupancy, MODEL_CONSTANTS.HILL_N);
+            const denominator = numerator + Math.pow(MODEL_CONSTANTS.ACTIVATION_EC50, MODEL_CONSTANTS.HILL_N);
+            const activation = numerator / denominator;
+
+            const exponent = -MODEL_CONSTANTS.RISK_K * (activation - MODEL_CONSTANTS.RISK_THRESHOLD);
+            const risk = 1.0 / (1.0 + Math.exp(exponent));
+
+            // Check for dangerous drug class combinations
+            const hasSERT = medications.some(m => {
+                const drug = DRUG_DATABASE[m.drug];
+                return drug && drug.sert_parameters.emax > 0.5;
+            });
+            
+            const hasMAO = medications.some(m => {
+                const drug = DRUG_DATABASE[m.drug];
+                return drug && drug.mao_parameters.emax > 0.4;
+            });
+            
+            const hasReleaser = medications.some(m => {
+                const drug = DRUG_DATABASE[m.drug];
+                return drug && drug.release_parameters.emax > 0.2;
+            });
+
+            // Count active mechanisms
+            let mechanismCount = 0;
+            if (sliData.maxSert > 0.3) mechanismCount++;
+            if (sliData.maxMao > 0.3) mechanismCount++;
+            if (sliData.releaseTotal > 0.1) mechanismCount++;
+
+            let zone, zoneClass, action, warning = null;
+
+            // OVERRIDE RULES - Dangerous combinations regardless of calculated SLI
+            if (hasSERT && hasMAO && hasReleaser) {
+                // Triple mechanism - always SEVERE
+                zone = "SEVERE";
+                zoneClass = "zone-severe";
+                action = "CONTRAINDICATED: Triple mechanism combination. Discontinue immediately, consider cyproheptadine";
+                warning = "⚠️ CRITICAL: SERT blocker + MAOI + Releaser combination";
+            } else if (hasSERT && hasMAO) {
+                // SSRI/SNRI + MAOI - escalate to at least HIGH
+                if (sli < 5.0) {
+                    zone = "HIGH";
+                    zoneClass = "zone-high";
+                    action = "CONTRAINDICATED: SERT blocker + MAOI combination. Review regimen immediately";
+                    warning = "⚠️ Dangerous drug class combination detected (SERT + MAOI)";
+                } else {
+                    zone = "SEVERE";
+                    zoneClass = "zone-severe";
+                    action = "CONTRAINDICATED: SERT blocker + MAOI with significant dosing. Discontinue immediately";
+                    warning = "⚠️ CRITICAL: SERT blocker + MAOI at therapeutic doses";
+                }
+            } else if ((hasSERT || hasMAO) && hasReleaser) {
+                // Dual mechanism with releaser - escalate to at least MODERATE
+                if (sli < 3.0) {
+                    zone = "MODERATE";
+                    zoneClass = "zone-moderate";
+                    action = "HIGH RISK: Serotonin releaser combined with clearance inhibition. Close monitoring required";
+                    warning = "⚠️ Releaser + clearance inhibitor combination";
+                } else if (sli < 5.0) {
+                    zone = "HIGH";
+                    zoneClass = "zone-high";
+                    action = "SEVERE RISK: Multiple serotonergic mechanisms active. Consider discontinuation";
+                    warning = "⚠️ Multiple mechanisms approaching threshold";
+                } else {
+                    zone = "SEVERE";
+                    zoneClass = "zone-severe";
+                    action = "CONTRAINDICATED: Multi-mechanism combination at high doses";
+                    warning = "⚠️ CRITICAL: Multi-mechanism overdose risk";
+                }
+            } else if (mechanismCount >= 2) {
+                // Two mechanisms active - escalate if near threshold
+                if (sli < 2.0) {
+                    zone = "LOW";
+                    zoneClass = "zone-low";
+                    action = "Dual mechanism detected. Monitor for symptoms, avoid adding serotonergic agents";
+                    warning = "Multiple serotonergic mechanisms present";
+                } else if (sli < 3.0) {
+                    zone = "MODERATE";
+                    zoneClass = "zone-moderate";
+                    action = "Dual mechanism with moderate load. Consider dose reduction, screen CYP status";
+                } else if (sli < 5.0) {
+                    zone = "HIGH";
+                    zoneClass = "zone-high";
+                    action = "Dual mechanism approaching threshold. Immediate review recommended";
+                } else {
+                    zone = "SEVERE";
+                    zoneClass = "zone-severe";
+                    action = "Dual mechanism exceeding safe threshold. Consider discontinuation";
+                }
+            } else {
+                // Single mechanism or low activity - use SLI thresholds
+                if (sli < 2.0) {
+                    zone = "MINIMAL";
+                    zoneClass = "zone-minimal";
+                    action = "Standard monitoring";
+                } else if (sli < 3.0) {
+                    zone = "LOW";
+                    zoneClass = "zone-low";
+                    action = "Monitor for mild symptoms";
+                } else if (sli < 5.0) {
+                    zone = "MODERATE";
+                    zoneClass = "zone-moderate";
+                    action = "Consider dose reduction, screen CYP status";
+                } else if (sli < 8.0) {
+                    zone = "HIGH";
+                    zoneClass = "zone-high";
+                    action = "Immediate regimen review, patient education";
+                } else {
+                    zone = "SEVERE";
+                    zoneClass = "zone-severe";
+                    action = "Contraindicate additions, consider cyproheptadine";
+                }
+            }
+
+            return {
+                occupancy,
+                activation,
+                risk,
+                zone,
+                zoneClass,
+                action,
+                warning,
+                thresholdBuffer: 5.0 - sli,
+                mechanismCount
+            };
+        };
+
+        // Main App Component
+        function App() {
+            const [medications, setMedications] = useState([]);
+            const [selectedDrug, setSelectedDrug] = useState("");
+            const [dose, setDose] = useState("");
+            const [cyp2d6PM, setCyp2d6PM] = useState(false);
+            const [cyp2c19PM, setCyp2c19PM] = useState(false);
+
+            const drugList = Object.keys(DRUG_DATABASE).sort();
+
+            const addMedication = () => {
+                if (!selectedDrug || !dose) return;
+
+                let cypMultiplier = 1.0;
+                const drug = DRUG_DATABASE[selectedDrug];
+                
+                if (drug.cyp_metabolism.primary === "CYP2D6" && cyp2d6PM) {
+                    cypMultiplier = 2.0;
+                } else if (drug.cyp_metabolism.primary === "CYP2C19" && cyp2c19PM) {
+                    cypMultiplier = 2.0;
+                }
+
+                setMedications([...medications, {
+                    id: Date.now(),
+                    drug: selectedDrug,
+                    dose: parseFloat(dose),
+                    cypMultiplier
+                }]);
+
+                setSelectedDrug("");
+                setDose("");
+            };
+
+            const removeMedication = (id) => {
+                setMedications(medications.filter(m => m.id !== id));
+            };
+
+            const assessment = useMemo(() => {
+                if (medications.length === 0) return null;
+
+                const sliData = calculateSLI(medications);
+                const riskData = calculateRisk(sliData.sli, medications, sliData);
+
+                return { ...sliData, ...riskData };
+            }, [medications, cyp2d6PM, cyp2c19PM]);
+
+            const getMechanisms = (drugName) => {
+                const drug = DRUG_DATABASE[drugName];
+                const mechanisms = [];
+
+                if (drug.sert_parameters.emax > 0) {
+                    mechanisms.push({ type: 'SERT', class: 'mechanism-sert' });
+                }
+                if (drug.mao_parameters.emax > 0) {
+                    mechanisms.push({ type: 'MAO', class: 'mechanism-mao' });
+                }
+                if (drug.release_parameters.emax > 0) {
+                    mechanisms.push({ type: 'Release', class: 'mechanism-release' });
+                }
+
+                return mechanisms;
+            };
+
+            const getSLIColor = (sli) => {
+                if (sli < 2.0) return '#10b981';
+                if (sli < 3.0) return '#22c55e';
+                if (sli < 5.0) return '#f59e0b';
+                if (sli < 8.0) return '#ef4444';
+                return '#dc2626';
+            };
+
+            const getRiskIndicatorPosition = (sli) => {
+                const max = 10;
+                const position = Math.min((sli / max) * 100, 100);
+                return `${position}%`;
+            };
+
+            const copyToChart = () => {
+                if (!assessment) return;
+
+                const medList = medications.map(m => {
+                    const drug = DRUG_DATABASE[m.drug];
+                    const cypNote = m.cypMultiplier > 1 ? ` (CYP×${m.cypMultiplier})` : '';
+                    return `${drug.generic_name} ${m.dose}mg${cypNote}`;
+                }).join(', ');
+
+                let text = `Serotonin Toxicity Mechanism Model (STRiC):
+Medications: ${medList}
+SLI Score: ${assessment.sli.toFixed(2)}
+5-HT2A Occupancy: ${(assessment.occupancy * 100).toFixed(1)}%
+Active Mechanisms: ${assessment.mechanismCount}/3
+Risk Level: ${assessment.zone}`;
+
+                if (assessment.warning) {
+                    text += `\n\n${assessment.warning}`;
+                }
+
+                text += `\nRecommendation: ${assessment.action}`;
+
+                navigator.clipboard.writeText(text);
+                alert('Copied to clipboard!');
+            };
+
+            return (
+                <div className="app-container">
+                    <header className="header">
+                        <h1>STRiC <span className="version">v1.0</span></h1>
+                        <p className="subtitle">Serotonin Toxicity Risk Calculator — Quantitative Pharmacodynamic Model</p>
+                    </header>
+
+                    <div className="main-grid">
+                        <div className="card">
+                            <div className="card-header">Medication Regimen</div>
+                            
+                            <div className="med-input-section">
+                                <div className="med-input-group">
+                                    <div className="form-group">
+                                        <label className="form-label">Medication</label>
+                                        <select 
+                                            value={selectedDrug} 
+                                            onChange={(e) => setSelectedDrug(e.target.value)}
+                                        >
+                                            <option value="">Select medication...</option>
+                                            {drugList.map(drug => (
+                                                <option key={drug} value={drug}>
+                                                    {DRUG_DATABASE[drug].generic_name} ({DRUG_DATABASE[drug].drug_class})
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label className="form-label">Dose (mg)</label>
+                                        <input 
+                                            type="number" 
+                                            value={dose}
+                                            onChange={(e) => setDose(e.target.value)}
+                                            placeholder="0"
+                                            min="0"
+                                        />
+                                    </div>
+
+                                    <button 
+                                        className="btn btn-primary"
+                                        onClick={addMedication}
+                                        disabled={!selectedDrug || !dose}
+                                    >
+                                        Add
+                                    </button>
+                                </div>
+                            </div>
+
+                            {medications.length > 0 ? (
+                                <div className="med-list">
+                                    {medications.map(med => {
+                                        const drug = DRUG_DATABASE[med.drug];
+                                        const mechanisms = getMechanisms(med.drug);
+                                        return (
+                                            <div key={med.id} className="med-item">
+                                                <div className="med-info">
+                                                    <div className="med-name">{drug.generic_name}</div>
+                                                    <div className="med-dose">
+                                                        {med.dose}mg 
+                                                        {med.cypMultiplier > 1 && ` (CYP×${med.cypMultiplier})`}
+                                                        {' • ' + drug.drug_class}
+                                                    </div>
+                                                    <div className="med-mechanisms">
+                                                        {mechanisms.map((m, i) => (
+                                                            <span key={i} className={`mechanism-badge ${m.class}`}>
+                                                                {m.type}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                                <button 
+                                                    className="btn btn-danger btn-icon"
+                                                    onClick={() => removeMedication(med.id)}
+                                                >
+                                                    ✕
+                                                </button>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <div className="empty-state">
+                                    <div className="empty-state-icon">💊</div>
+                                    <div className="empty-state-text">No medications added</div>
+                                    <div className="empty-state-subtext">Select a medication and dose to begin assessment</div>
+                                </div>
+                            )}
+
+                            <div className="cyp-section">
+                                <div className="cyp-header">CYP Genetic Status</div>
+                                <div className="cyp-options">
+                                    <div className="cyp-option">
+                                        <input 
+                                            type="checkbox" 
+                                            id="cyp2d6"
+                                            checked={cyp2d6PM}
+                                            onChange={(e) => setCyp2d6PM(e.target.checked)}
+                                        />
+                                        <label htmlFor="cyp2d6" className="cyp-label">
+                                            CYP2D6 Poor Metabolizer
+                                        </label>
+                                    </div>
+                                    <div className="cyp-option">
+                                        <input 
+                                            type="checkbox" 
+                                            id="cyp2c19"
+                                            checked={cyp2c19PM}
+                                            onChange={(e) => setCyp2c19PM(e.target.checked)}
+                                        />
+                                        <label htmlFor="cyp2c19" className="cyp-label">
+                                            CYP2C19 Poor Metabolizer
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="card">
+                            <div className="card-header">Serotonin Toxicity Mechanism Model</div>
+                            <div className="card-subheader">Mechanism-Based Pharmacodynamic Model</div>
+                            
+                            {assessment ? (
+                                <div className="risk-dashboard">
+                                    <div className="sli-gauge">
+                                        <div 
+                                            className="sli-value"
+                                            style={{ color: getSLIColor(assessment.sli) }}
+                                        >
+                                            {assessment.sli.toFixed(2)}
+                                        </div>
+                                        <div className="sli-label">Serotonergic Load Index</div>
+                                        
+                                        <div className="risk-bar">
+                                            <div 
+                                                className="risk-indicator"
+                                                style={{ left: getRiskIndicatorPosition(assessment.sli) }}
+                                            />
+                                        </div>
+
+                                        <div className={`risk-zone ${assessment.zoneClass}`}>
+                                            {assessment.zone}
+                                        </div>
+
+                                        {assessment.warning && (
+                                            <div style={{
+                                                marginTop: '1rem',
+                                                padding: '1rem',
+                                                background: 'rgba(239, 68, 68, 0.15)',
+                                                border: '2px solid var(--risk-high)',
+                                                borderRadius: '8px',
+                                                fontSize: '0.875rem',
+                                                fontWeight: '600',
+                                                color: 'var(--risk-high)',
+                                                textAlign: 'center',
+                                                animation: 'pulse-severe 2s infinite'
+                                            }}>
+                                                {assessment.warning}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <div className="metrics-grid">
+                                        <div className="metric-card">
+                                            <div className="metric-label">5-HT₂A Occupancy (Modeled Receptor Activation Proxy)</div>
+                                            <div className="metric-value">
+                                                {(assessment.occupancy * 100).toFixed(1)}
+                                                <span className="metric-unit">%</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="metric-card">
+                                            <div className="metric-label">Activation</div>
+                                            <div className="metric-value">
+                                                {(assessment.activation * 100).toFixed(1)}
+                                                <span className="metric-unit">%</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="metric-card">
+                                            <div className="metric-label">Model-Derived Model-Derived Risk Score</div>
+                                            <div className="metric-value">
+                                                {(assessment.risk * 100).toFixed(1)}
+                                                <span className="metric-unit">%</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="metric-card">
+                                            <div className="metric-label">Active Mechanisms</div>
+                                            <div className="metric-value">
+                                                {assessment.mechanismCount}
+                                                <span className="metric-unit">/3</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="mechanism-breakdown">
+                                        <div className="breakdown-title">Mechanism Breakdown</div>
+                                        
+                                        <div className="breakdown-item">
+                                            <div className="breakdown-label">
+                                                <span className="breakdown-name">Release Factor (R)</span>
+                                                <span className="breakdown-value">{assessment.R.toFixed(2)}</span>
+                                            </div>
+                                            <div className="breakdown-bar">
+                                                <div 
+                                                    className="breakdown-fill"
+                                                    style={{ width: `${Math.min((assessment.R / 5) * 100, 100)}%` }}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="breakdown-item">
+                                            <div className="breakdown-label">
+                                                <span className="breakdown-name">SERT Blockade</span>
+                                                <span className="breakdown-value">{(assessment.maxSert * 100).toFixed(1)}%</span>
+                                            </div>
+                                            <div className="breakdown-bar">
+                                                <div 
+                                                    className="breakdown-fill"
+                                                    style={{ width: `${assessment.maxSert * 100}%` }}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="breakdown-item">
+                                            <div className="breakdown-label">
+                                                <span className="breakdown-name">MAO Inhibition</span>
+                                                <span className="breakdown-value">{(assessment.maxMao * 100).toFixed(1)}%</span>
+                                            </div>
+                                            <div className="breakdown-bar">
+                                                <div 
+                                                    className="breakdown-fill"
+                                                    style={{ width: `${assessment.maxMao * 100}%` }}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="breakdown-item">
+                                            <div className="breakdown-label">
+                                                <span className="breakdown-name">Denominator (T + M)</span>
+                                                <span className="breakdown-value">{(assessment.T + assessment.M).toFixed(2)}</span>
+                                            </div>
+                                            <div className="breakdown-bar">
+                                                <div 
+                                                    className="breakdown-fill"
+                                                    style={{ width: `${((assessment.T + assessment.M) / 2) * 100}%` }}
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="recommendation">
+                                        <div className="recommendation-header">Clinical Recommendation</div>
+                                        <div className="recommendation-text">{assessment.action}</div>
+                                    </div>
+
+                                    <div className="action-buttons">
+                                        <button className="btn btn-primary" onClick={copyToChart}>
+                                            Copy to Chart
+                                        </button>
+                                        <button 
+                                            className="btn btn-secondary"
+                                            onClick={() => setMedications([])}
+                                        >
+                                            Clear All
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="empty-state">
+                                    <div className="empty-state-icon">📊</div>
+                                    <div className="empty-state-text">No assessment available</div>
+                                    <div className="empty-state-subtext">Add medications to calculate serotonin syndrome risk</div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="disclaimer">
+                        <strong>Clinical Decision Support Tool — Not a Substitute for Clinical Judgment</strong>
+                        This calculator provides theoretical pharmacodynamic modeling of serotonin syndrome risk. 
+                        It is NOT clinically validated and should be used for educational purposes and to inform, 
+                        not replace, clinical decision-making. Individual patient factors, environmental conditions, 
+                        and clinical context must be considered. Always consult current medical literature and 
+                        specialist input for high-risk scenarios.
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

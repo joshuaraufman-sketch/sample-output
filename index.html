@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Drug Interaction Checker - CYP450 & UGT</title>
-    <!-- Netlify Identity removed - using password auth instead -->
-    <style>
-        html {
-            scroll-behavior: smooth;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drug Interaction Checker - CYP450 & UGT</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    html { scroll-behavior: smooth; }
+          
 
         * {
             margin: 0;
@@ -2210,27 +2211,23 @@
                 </div>
             </div>
             </div><!-- end section-input -->
-            
-            <!-- PGx Module Mount Point -->
-            <div id="pgx-root"></div>
-            
             <div class="results" id="results"></div>
             
-            <!-- QT Prolongation Risk Assessment -->
+            <!-- QT Prolongation Potential Summary -->
             <div id="qt-assessment-section" style="margin-top:20px;display:none;">
-                <button id="qt-assessment-button" onclick="toggleQTAssessment()" style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;padding:14px 28px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 6px rgba(0,0,0,0.1);transition:all 0.3s ease;margin:15px 0;display:block;width:100%;text-align:left;">⚠️ Assess QT Prolongation Risk <span class="assessment-toggle-arrow" style="float: right;">▶</span></button>
+                <button id="qt-assessment-button" onclick="toggleQTAssessment()" style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;padding:14px 28px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 6px rgba(0,0,0,0.1);transition:all 0.3s ease;margin:15px 0;display:block;width:100%;text-align:left;">⚠️ Evaluate QT Prolongation Potential <span class="assessment-toggle-arrow" style="float: right;">▶</span></button>
                 <div id="qt-assessment-results" class="assessment-results collapsed"></div>
             </div>
             
             <!-- Anticholinergic Risk Scale Assessment -->
             <div id="ars-assessment-section" style="margin-top:20px;display:none;">
-                <button id="ars-assessment-button" onclick="toggleARSAssessment()" style="background:linear-gradient(135deg,#ff9800 0%,#f57c00 100%);color:white;border:none;padding:14px 28px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 6px rgba(0,0,0,0.1);transition:all 0.3s ease;margin:15px 0;display:block;width:100%;text-align:left;">🧠 Assess Anticholinergic Burden (ARS) <span class="assessment-toggle-arrow" style="float: right;">▶</span></button>
+                <button id="ars-assessment-button" onclick="toggleARSAssessment()" style="background:linear-gradient(135deg,#ff9800 0%,#f57c00 100%);color:white;border:none;padding:14px 28px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 6px rgba(0,0,0,0.1);transition:all 0.3s ease;margin:15px 0;display:block;width:100%;text-align:left;">🧠 Evaluate Cumulative Anticholinergic Load <span class="assessment-toggle-arrow" style="float: right;">▶</span></button>
                 <div id="ars-assessment-results" class="assessment-results collapsed"></div>
             </div>
             
-            <!-- Serotonin Syndrome Risk Assessment (STRiC) -->
-            <div id="serotonin-assessment-section" style="margin-top:20px;display:none;">
-                <button id="serotonin-assessment-button" onclick="toggleSerotoninAssessment()" style="background:linear-gradient(135deg,#00d4ff 0%,#0ea5e9 100%);color:white;border:none;padding:14px 28px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 6px rgba(0,0,0,0.1);transition:all 0.3s ease;margin:15px 0;display:block;width:100%;text-align:left;">🧬 Assess Serotonin Syndrome Risk (STRiC) <span class="assessment-toggle-arrow" style="float: right;">▶</span></button>
+            <!-- Serotonin Toxicity Mechanism Model (STRiC) -->
+            <div id="serotonin-assessment-section" style="margin-top:20px;display:block;">
+                <button id="serotonin-assessment-button" onclick="toggleSerotoninAssessment()" style="background:linear-gradient(135deg,#00d4ff 0%,#0ea5e9 100%);color:white;border:none;padding:14px 28px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 6px rgba(0,0,0,0.1);transition:all 0.3s ease;margin:15px 0;display:flex;width:100%;text-align:left;align-items:center;justify-content:space-between;gap:12px;text-align:left;"><span class="assessment-title">🧬 Serotonin Toxicity Mechanism Model (STRiC)</span><span class="assessment-toggle-arrow" style="margin-left: 12px;">▶</span></button>
                 <div id="serotonin-assessment-results" class="assessment-results collapsed"></div>
             </div>
             
@@ -2296,13 +2293,10 @@
         </div>
         
         <div class="credibility-footer">
-            For educational use only — not a substitute for clinical judgment
-            <span class="footer-sep">·</span>
-            Based on published pharmacokinetic data
-            <span class="footer-sep">·</span>
-            Last updated: 2025
+            CYPnosis provides mechanism-based pharmacokinetic and pharmacodynamic modeling derived from regulatory labeling and peer-reviewed literature. Outputs represent exposure-equivalent estimates and pharmacologic burden indices. They are intended to inform, not replace, clinical judgment.
             <span class="footer-sep">·</span>
             <a href="https://urldefense.com/v3/__https://www.ncbi.nlm.nih.gov/books/NBK501422/__;!!BZ50a36bapWJ!o_IHqUnspImSsUrVSQ1ZnMgmcAIRJw99HYCuaUH8dkgUFxeVB2oBGAR7bM8lwx0A5EsWCvRQ6bLcJEy6J-lvEA-qtyg$" target="_blank" rel="noopener">Data sources ↗</a>
+        
         </div>
                 </div><!-- end container -->
             </div><!-- end workspace -->
@@ -2693,21 +2687,6 @@
         // ═══════════════════════════════════════════════════════════
         // Root React App
         // ═══════════════════════════════════════════════════════════
-        function PGxApp() {
-            return React.createElement('div', { id: 'pgx-app' },
-                React.createElement(GenotypePanel, null)
-            );
-        }
-
-        // Mount React app after page loads
-        window.addEventListener('load', () => {
-            const pgxRoot = document.getElementById('pgx-root');
-            if (pgxRoot && typeof ReactDOM !== 'undefined') {
-                pgxRoot.style.display = 'block';
-                ReactDOM.render(React.createElement(PGxApp, null), pgxRoot);
-            }
-        });
-
         // Export badge component globally for matrix injection
         window.GenotypeBadge = GenotypeBadge;
         window.mountPGxComponents = mountPGxComponents;
@@ -2721,13 +2700,21 @@
                 return;
             }
 
-            // Mount GenotypePanel in results area
+            // Mount GenotypePanel in results area (single instance guard)
+            const pgxRoot = document.getElementById('pgx-root');
+            if (pgxRoot) pgxRoot.remove(); // Prevent legacy duplicate mount point
+
             const pgxContainer = document.getElementById('pgx-panel-container');
             if (pgxContainer) {
-                ReactDOM.render(React.createElement(GenotypePanel, null), pgxContainer);
+                if (!pgxContainer.__pgxMounted) {
+                    ReactDOM.render(React.createElement(GenotypePanel, null), pgxContainer);
+                    pgxContainer.__pgxMounted = true;
+                } else {
+                    // Re-render to reflect state changes without duplicating DOM
+                    ReactDOM.render(React.createElement(GenotypePanel, null), pgxContainer);
+                }
             }
-
-            // Mount GenotypeIndicator in Clinical Impact Summary
+// Mount GenotypeIndicator in Clinical Impact Summary
             const indicatorPlaceholder = document.getElementById('genotype-indicator-placeholder');
             if (indicatorPlaceholder) {
                 ReactDOM.render(React.createElement(GenotypeIndicator, null), indicatorPlaceholder);
@@ -7502,11 +7489,6 @@
         /* ═══════════════════════════════════════════════════════════ */
         /* PGx UI STYLING */
         /* ═══════════════════════════════════════════════════════════ */
-
-        #pgx-root {
-            margin: 0 0 24px 0;
-        }
-
         #pgx-app {
             animation: slideDown 0.3s ease-out;
         }
@@ -7957,6 +7939,7 @@ document.getElementById('vmaxSlider').addEventListener('input', function() {
 // Initial render
 render();
 \x3c/script>
+
 </body>
 </html>`;
         }
@@ -8973,18 +8956,18 @@ render();
             // Shows overall regimen complexity and risk profile
             // ═══════════════════════════════════════════════════════════
             html += `<div class="clinical-impact-section" id="clinical-impact">`;
-            html += `<div class="clinical-impact-header">`;
-            html += `<span>CLINICAL IMPACT SUMMARY</span>`;
-            html += `<span class="ci-subtitle">Modeled Effective Dose (CNS-Adjusted)</span>`;
+            
+            // Drug cards grid (left side)
+            html += `<div class="ci-left">`;
+            html += `<div class="ci-header">`;
+            html += `<h2>CLINICAL IMPACT SUMMARY</h2>`;
+            html += `<span class="ci-sub" title="Based on fraction metabolized and interaction modeling consistent with regulatory DDI guidance. Represents exposure equivalence, not direct clinical effect.">Exposure-Equivalent Dose (PK-Modeled)</span>`;
             html += `<span id="genotype-indicator-placeholder" style="display: none;"></span>`;
             html += `</div>`;
             
-            // Calculate grid columns based on drug count
             const drugsWithDose = drugs.filter(d => d.dose);
-            const gridColumns = calculateGridColumns(drugsWithDose.length);
             
-            // Drug cards grid
-            html += `<div class="ci-grid-container" style="grid-template-columns: repeat(${gridColumns}, 1fr);">`;
+            html += `<div class="ci-grid">`;
             
             if (drugsWithDose.length > 0) {
                 // For each drug with a dose, calculate its effective dose considering all interactions
@@ -9024,10 +9007,11 @@ render();
                 });
             }
             
-            html += `</div>`; // close ci-grid-container
+            html += `</div>`; // close ci-grid
+            html += `</div>`; // close ci-left
             
-            // Overall Risk Dashboard (below grid)
-            html += `<div class="ci-risk-panel">`;
+            // Overall Risk Dashboard (right side)
+            html += `<div class="ci-right">`;
             html += `<div class="risk-dashboard">`;
             
             try {
@@ -9037,7 +9021,7 @@ render();
                 const overallLevel = getOverallSeverityLevel(overallComposite, overallScores);
                 
                 html += `<div class="risk-dashboard-container">`;
-                html += `<div class="risk-dashboard-title-small">Overall Regimen Risk</div>`;
+                html += `<div class="risk-dashboard-title-small">Interaction Complexity Index</div>`;
                 html += `<div class="overall-complexity">`;
                 html += `<div class="complexity-label">Cumulative Complexity:</div>`;
                 html += `<div><span class="complexity-severity ${getSeverityClass(overallLevel)}">${overallLevel}</span>`;
@@ -9067,7 +9051,8 @@ render();
                 html += `</div>`;
             }
             
-            html += `</div>`; // close ci-risk-panel
+            html += `</div>`; // close risk-dashboard
+            html += `</div>`; // close ci-right
             html += `</div>`; // close clinical-impact-section
             
             // Store for re-rendering on expansion toggle
@@ -9114,99 +9099,47 @@ render();
                 }
             }
 
-            // Display summary - in section-results layer
-            html += `<div class="section-results" id="multi-drug-analysis">`;
-            html += `<div class="section-label">Multi-Drug Analysis</div>`;
+            // ───────────────────────────────────────────────────────────
+            // INTERACTION INTELLIGENCE (Unified Wrapper)
+            // Contains:
+            // 1) Summary strip (from Multi-Drug Interaction Analysis)
+            // 2) Pairwise Interaction Matrix
+            // 3) Detailed Interaction List (accordion)
+            // NOTE: Estimated Dose Impact section remains unchanged and stays BELOW this wrapper.
+            // ───────────────────────────────────────────────────────────
+
+            html += `<section class="interaction-intelligence" id="multi-drug-analysis">`;
+            html += `<div class="section-label">INTERACTION INTELLIGENCE</div>`;
+
+            // Summary strip (compact; no decorative card container)
+            const severeCount = allInteractions.filter(i => i.severity === 'severe').length;
+            const moderateCount = allInteractions.filter(i => i.severity === 'moderate').length;
+            const mildCount = allInteractions.filter(i => i.severity === 'mild').length;
+
+            const cascadeEffects = detectCascadeInteractions(drugs, allInteractions);
+            const cascadeCount = cascadeEffects.length;
+
             html += `
-                <div class="result-card">
-                    <h3>🔬 Multi-Drug Interaction Analysis</h3>
-                    <p style="margin: 10px 0; color: #666;">
-                        Analyzing ${drugs.length} medications: 
-                        <strong>${drugs.map(d => capitalizeFirst(d.name)).join(', ')}</strong>
-                    </p>
+                <div style="margin: 8px 0 18px 0;">
+                    <div style="font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">
+                        Analyzing ${drugs.length} medications:
+                        <span style="font-weight: 600;">${drugs.map(d => capitalizeFirst(d.name)).join(', ')}</span>
+                    </div>
+                    <div style="font-size: 13px; color: var(--text-secondary);">
+                        ${allInteractions.length} total interactions
+                        <span style="padding: 0 8px; opacity: 0.6;">|</span>
+                        ${moderateCount} moderate
+                        <span style="padding: 0 8px; opacity: 0.6;">|</span>
+                        ${severeCount} severe
+                        <span style="padding: 0 8px; opacity: 0.6;">|</span>
+                        ${mildCount} mild
+                        <span style="padding: 0 8px; opacity: 0.6;">|</span>
+                        ${cascadeCount > 0 ? `${cascadeCount} cascade detected` : `no cascade detected`}
+                    </div>
+                </div>
             `;
 
-            if (allInteractions.length === 0) {
-                html += `
-                    <div class="info-box" style="background: #e8f5e9; border-color: #4caf50; margin-top: 15px;">
-                        <strong style="color: #2e7d32;">✓ No clinically significant interactions identified.</strong><br>
-                        Based on available data, no CYP450, UGT, or renal interactions were found between these medications.
-                    </div>
-                `;
-            } else {
-                const severeCount = allInteractions.filter(i => i.severity === 'severe').length;
-                const moderateCount = allInteractions.filter(i => i.severity === 'moderate').length;
-                const mildCount = allInteractions.filter(i => i.severity === 'mild').length;
-
-                html += `
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 15px 0;">
-                `;
-                
-                if (severeCount > 0) {
-                    html += `
-                        <div style="background: #ffebee; padding: 12px; border-radius: 8px; text-align: center;">
-                            <div style="font-size: 24px; font-weight: bold; color: #c62828;">${severeCount}</div>
-                            <div style="font-size: 12px; color: #666;">Severe Interactions</div>
-                        </div>
-                    `;
-                }
-                
-                if (moderateCount > 0) {
-                    html += `
-                        <div style="background: #fff3e0; padding: 12px; border-radius: 8px; text-align: center;">
-                            <div style="font-size: 24px; font-weight: bold; color: #e65100;">${moderateCount}</div>
-                            <div style="font-size: 12px; color: #666;">Moderate Interactions</div>
-                        </div>
-                    `;
-                }
-                
-                if (mildCount > 0) {
-                    html += `
-                        <div style="background: #e8f5e9; padding: 12px; border-radius: 8px; text-align: center;">
-                            <div style="font-size: 24px; font-weight: bold; color: #2e7d32;">${mildCount}</div>
-                            <div style="font-size: 12px; color: #666;">Mild Interactions</div>
-                        </div>
-                    `;
-                }
-
-                html += `</div>`;
-
-                // Check for cumulative effects
-                const cumulativeEffects = detectCumulativeEffects(drugs, allInteractions);
-                if (cumulativeEffects.length > 0) {
-                    html += `
-                        <div class="cumulative-warning">
-                            <strong>⚠️ Cumulative Effects Detected:</strong>
-                            <ul style="margin: 10px 0 0 20px;">
-                    `;
-                    cumulativeEffects.forEach(effect => {
-                        html += `<li>${effect}</li>`;
-                    });
-                    html += `</ul></div>`;
-                }
-
-                // Check for cascade interactions
-                const cascadeEffects = detectCascadeInteractions(drugs, allInteractions);
-                if (cascadeEffects.length > 0) {
-                    html += `
-                        <div class="cascade-indicator collapsible-section">
-                            <div class="collapsible-header" onclick="toggleCollapsible(this)">
-                                <span class="collapsible-toggle">▶</span>
-                                <strong>🔄 Cascade Interactions Detected (${cascadeEffects.length})</strong>
-                            </div>
-                            <div class="collapsible-content">
-                                <ul style="margin: 10px 0 0 20px;">
-                    `;
-                    cascadeEffects.forEach(effect => {
-                        html += `<li>${effect}</li>`;
-                    });
-                    html += `</ul></div></div>`;
-                }
-            }
-
-            html += `</div>`;
-
-            // Interaction Matrix
+            // Interaction Matrix (existing component, relocated only)
             html += `
                 <div class="result-card" id="interaction-matrix">
                     <h3>PAIRWISE INTERACTION MATRIX</h3>
@@ -9230,18 +9163,18 @@ render();
             drugs.forEach((drug1, i) => {
                 html += `<tr>`;
                 html += `<th style="background: #f5f5f5; color: #333;" data-row="${i}">${capitalizeFirst(drug1.name)}</th>`;
-                
+
                 drugs.forEach((drug2, j) => {
                     if (i === j) {
                         html += `<td class="matrix-cell-none" data-row="${i}" data-col="${j}">—</td>`;
                     } else {
                         const cell = matrix[i][j];
-                        const cellClass = cell.hasInteraction ? 
+                        const cellClass = cell.hasInteraction ?
                             `matrix-cell-${cell.severity}` : 'matrix-cell-none';
-                        const content = cell.hasInteraction ? 
-                            (cell.severity === 'severe' ? '⚠️' : cell.severity === 'moderate' ? '⚡' : '✓') : 
+                        const content = cell.hasInteraction ?
+                            (cell.severity === 'severe' ? '⚠️' : cell.severity === 'moderate' ? '⚡' : '✓') :
                             '—';
-                        
+
                         // Prepare tooltip data and accessibility attributes
                         let cellContent = '';
                         if (cell.hasInteraction) {
@@ -9250,45 +9183,112 @@ render();
                                 ...cell.interactions.drug1OnDrug2,
                                 ...cell.interactions.drug2OnDrug1
                             ];
-                            
+
                             if (allCellInteractions.length > 0) {
                                 const interaction = allCellInteractions[0];
                                 const mechanism = interaction.mechanism || 'Pharmacokinetic interaction';
                                 const severityLabel = cell.severity.charAt(0).toUpperCase() + cell.severity.slice(1);
-                                
-                                // Wrap icon in span with tooltip data
-                                cellContent = `<span class="severity-indicator" data-tooltip-severity="${severityLabel}" data-tooltip-mechanism="${mechanism}" tabindex="0" role="button" aria-label="${severityLabel} interaction between ${drugs[i].name} and ${drugs[j].name}">${content}</span>`;
+
+                                cellContent = `
+                                    <span class="severity-indicator"
+                                          tabindex="0"
+                                          role="button"
+                                          aria-label="${severityLabel} interaction: ${mechanism}"
+                                          data-tooltip="${severityLabel} interaction between ${capitalizeFirst(drug1.name)} and ${capitalizeFirst(drug2.name)}. ${mechanism}">
+                                        ${content}
+                                    </span>
+                                `;
                             } else {
-                                cellContent = content;
+                                cellContent = `
+                                    <span class="severity-indicator"
+                                          tabindex="0"
+                                          role="button"
+                                          aria-label="${cell.severity} interaction">
+                                        ${content}
+                                    </span>
+                                `;
                             }
                         } else {
                             cellContent = content;
                         }
-                        
-                        html += `<td class="${cellClass}" data-row="${i}" data-col="${j}">${cellContent}</td>`;
+
+                        html += `<td class="${cellClass} interaction-cell" data-row="${i}" data-col="${j}" data-drug-a="${drug1.name}" data-drug-b="${drug2.name}" data-severity="${cell.severity}">${cellContent}</td>`;
                     }
                 });
-                
+
                 html += `</tr>`;
             });
 
             html += `
                             </tbody>
                         </table>
+
                         <div style="margin-top: 15px; font-size: 12px; color: #666;">
-                            <strong>Legend:</strong> 
-                            <span style="color: #c62828;">⚠️ Severe</span> | 
-                            <span style="color: #e65100;">⚡ Moderate</span> | 
-                            <span style="color: #2e7d32;">✓ Mild</span> | 
-                            <span style="color: #999;">— None</span>
+                            <strong>Legend:</strong>
+                            <span style="margin-left: 15px;">⚠️ Severe</span>
+                            <span style="margin-left: 15px;">⚡ Moderate</span>
+                            <span style="margin-left: 15px;">✓ Mild</span>
                         </div>
                     </div>
                 </div>
             `;
-            
-            html += `</div>`; // close section-results
 
-            // Dose adjustments - BEFORE detailed list, in its own section
+            // Detailed Interaction List (existing accordion, relocated only)
+            if (allInteractions.length > 0) {
+                // Sort by severity
+                allInteractions.sort((a, b) => {
+                    const severityOrder = { severe: 0, moderate: 1, mild: 2 };
+                    return severityOrder[a.severity] - severityOrder[b.severity];
+                });
+
+                html += `
+                    <div class="result-card" id="interaction-details">
+                        <div class="collapsible-section">
+                            <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                                <span class="collapsible-toggle">▶</span>
+                                <h3 style="margin: 0;">📋 Detailed Interaction List (${allInteractions.length} pairs)</h3>
+                            </div>
+                            <div class="collapsible-content">
+                `;
+
+                allInteractions.forEach((pair) => {
+                    const drug1Name = capitalizeFirst(pair.drug1.name);
+                    const drug2Name = capitalizeFirst(pair.drug2.name);
+
+                    html += `
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid ${pair.severity === 'severe' ? '#f44336' : pair.severity === 'moderate' ? '#ff9800' : '#4caf50'};">
+                            <h4 style="margin-bottom: 10px;">${drug1Name} ↔ ${drug2Name}</h4>
+                    `;
+
+                    // Show interactions in both directions
+                    if (pair.interactions.drug1OnDrug2.length > 0) {
+                        html += `<div style="margin: 10px 0;"><strong>${drug1Name} affects ${drug2Name}:</strong><br>`;
+                        pair.interactions.drug1OnDrug2.forEach(int => {
+                            html += `• ${int.mechanism}<br>`;
+                        });
+                        html += `</div>`;
+                    }
+
+                    if (pair.interactions.drug2OnDrug1.length > 0) {
+                        html += `<div style="margin: 10px 0;"><strong>${drug2Name} affects ${drug1Name}:</strong><br>`;
+                        pair.interactions.drug2OnDrug1.forEach(int => {
+                            html += `• ${int.mechanism}<br>`;
+                        });
+                        html += `</div>`;
+                    }
+
+                    html += `</div>`;
+                });
+
+                html += `
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `</section>`;
+// Dose adjustments - BEFORE detailed list, in its own section
             const drugsWithDoses = drugs.filter(d => d.dose && !isNaN(d.dose));
             if (drugsWithDoses.length > 0 && allInteractions.length > 0) {
                 html += `<div class="section-results">`;
@@ -9333,60 +9333,6 @@ render();
                 html += `</div>`; // close section-results
             }
 
-            // Detailed interactions - in section-explanation layer
-            if (allInteractions.length > 0) {
-                html += `<div class="section-explanation">`;
-                html += `<div class="section-label">Interaction Details</div>`;
-                // Sort by severity
-                allInteractions.sort((a, b) => {
-                    const severityOrder = { severe: 0, moderate: 1, mild: 2 };
-                    return severityOrder[a.severity] - severityOrder[b.severity];
-                });
-
-                html += `
-                    <div class="result-card">
-                        <div class="collapsible-section">
-                            <div class="collapsible-header" onclick="toggleCollapsible(this)">
-                                <span class="collapsible-toggle">▶</span>
-                                <h3 style="margin: 0;">📋 Detailed Interaction List (${allInteractions.length} pairs)</h3>
-                            </div>
-                            <div class="collapsible-content">
-                `;
-
-                allInteractions.forEach((pair, index) => {
-                    const drug1Name = capitalizeFirst(pair.drug1.name);
-                    const drug2Name = capitalizeFirst(pair.drug2.name);
-                    
-                    html += `
-                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid ${pair.severity === 'severe' ? '#f44336' : pair.severity === 'moderate' ? '#ff9800' : '#4caf50'};">
-                            <h4 style="margin-bottom: 10px;">${drug1Name} ↔ ${drug2Name}</h4>
-                    `;
-
-                    // Show interactions in both directions
-                    if (pair.interactions.drug1OnDrug2.length > 0) {
-                        html += `<div style="margin: 10px 0;"><strong>${drug1Name} affects ${drug2Name}:</strong><br>`;
-                        pair.interactions.drug1OnDrug2.forEach(int => {
-                            html += `• ${int.mechanism}<br>`;
-                        });
-                        html += `</div>`;
-                    }
-
-                    if (pair.interactions.drug2OnDrug1.length > 0) {
-                        html += `<div style="margin: 10px 0;"><strong>${drug2Name} affects ${drug1Name}:</strong><br>`;
-                        pair.interactions.drug2OnDrug1.forEach(int => {
-                            html += `• ${int.mechanism}<br>`;
-                        });
-                        html += `</div>`;
-                    }
-
-                    html += `</div>`;
-                });
-
-                html += `</div></div>`; // close collapsible-content and collapsible-section
-                html += `</div>`; // close result-card
-                html += `</div>`; // close section-explanation
-            }
-            
             // Add copy-paste-friendly dose comparison table
             if (drugsWithDoses.length > 0) {
                 html += `<div class="section-explanation" id="documentation">`;
@@ -9528,7 +9474,7 @@ render();
                     return inDB;
                 });
                 console.log('STRiC: Has serotonergic drugs:', hasSerotonergicDrugs);
-                serotoninSec.style.display = hasSerotonergicDrugs ? 'block' : 'none';
+                serotoninSec.style.display = 'block';
                 console.log('STRiC: Button display set to:', serotoninSec.style.display);
             } else {
                 console.log('STRiC: ERROR - serotonin-assessment-section not found!');
@@ -11060,13 +11006,20 @@ render();
             
             if (!doseCalc) {
                 return `
-                    <div class="ci-grid-card" data-drug-id="${drugId}">
-                        <div class="ci-card-header">${drugName.toUpperCase()}</div>
-                        <div class="ci-effective-dose-display">${originalDose} ${unit || 'mg'}</div>
-                        <div class="ci-delta-display delta-low">0%</div>
-                        <div class="ci-input-line">Input ${originalDose} ${unit || 'mg'}</div>
-                        <div class="ci-action-line">Continue as prescribed</div>
-                        <div class="ci-details-toggle" onclick="toggleDrugDetails('${drugId}')">▾ Details</div>
+                    <div class="ci-card ${isExpanded ? 'expanded' : ''}" data-drug-id="${drugId}">
+                        <div class="ci-title">${drugName}</div>
+                        <div class="ci-dose">≈ ${originalDose} ${unit || 'mg'} (exposure-adjusted estimate)</div>
+                        <div class="ci-delta delta-low">0%</div>
+                        <div class="ci-input">Input: ${originalDose} ${unit || 'mg'}</div>
+                        <div class="ci-action">Continue</div>
+                        <button class="ci-toggle" onclick="toggleDrugDetails('${drugId}')">Details</button>
+                        <div class="ci-details">
+                            <div><strong>Driver:</strong> No interaction</div>
+                            <div><strong>Confidence:</strong> N/A</div>
+                            <div><strong>Pathways:</strong> N/A</div>
+                            <div><strong>Transporter:</strong> None</div>
+                            <div><strong>PGx:</strong> Not enabled</div>
+                        </div>
                     </div>
                 `;
             }
@@ -11078,13 +11031,20 @@ render();
             
             if (!exceedsThreshold) {
                 return `
-                    <div class="ci-grid-card" data-drug-id="${drugId}">
-                        <div class="ci-card-header">${drugName.toUpperCase()}</div>
-                        <div class="ci-effective-dose-display">${originalDose} ${unit || 'mg'}</div>
-                        <div class="ci-delta-display delta-low">0%</div>
-                        <div class="ci-input-line">Input ${originalDose} ${unit || 'mg'}</div>
-                        <div class="ci-action-line">Continue as prescribed</div>
-                        <div class="ci-details-toggle" onclick="toggleDrugDetails('${drugId}')">▾ Details</div>
+                    <div class="ci-card ${isExpanded ? 'expanded' : ''}" data-drug-id="${drugId}">
+                        <div class="ci-title">${drugName}</div>
+                        <div class="ci-dose">≈ ${originalDose} ${unit || 'mg'} (exposure-adjusted estimate)</div>
+                        <div class="ci-delta delta-low">0%</div>
+                        <div class="ci-input">Input: ${originalDose} ${unit || 'mg'}</div>
+                        <div class="ci-action">Continue</div>
+                        <button class="ci-toggle" onclick="toggleDrugDetails('${drugId}')">Details</button>
+                        <div class="ci-details">
+                            <div><strong>Driver:</strong> Minimal interaction</div>
+                            <div><strong>Confidence:</strong> Moderate</div>
+                            <div><strong>Pathways:</strong> Below threshold</div>
+                            <div><strong>Transporter:</strong> None</div>
+                            <div><strong>PGx:</strong> Not enabled</div>
+                        </div>
                     </div>
                 `;
             }
@@ -11113,42 +11073,35 @@ render();
                 driverText = 'fm-adjusted calculation';
                 confidenceText = doseCalc.fmDetails.confidence || 'Moderate';
                 pathwaysText = 'Multi-pathway metabolism';
-                actionText = multiplier > 1 ? 'Consider dose reduction' : 'Monitor efficacy';
+                actionText = multiplier > 1 ? 'Monitor' : 'Monitor efficacy';
             } else {
                 driverText = affectingDrugNames && affectingDrugNames.length > 0 ? 
                     affectingDrugNames.map(d => capitalizeFirst(d)).join(', ') :
                     'Drug-drug interaction';
                 confidenceText = 'Moderate';
                 pathwaysText = multiplier > 1 ? 'Enzyme inhibition' : 'Enzyme induction';
-                actionText = multiplier > 1 ? 'Monitor for ADRs' : 'Monitor efficacy';
+                actionText = multiplier > 1 ? 'Monitor' : 'Monitor efficacy';
             }
             
-            // Truncate action to 60 chars
-            if (actionText.length > 60) {
-                actionText = actionText.slice(0, 57) + '...';
+            // Truncate action to 40 chars for cleaner display
+            if (actionText.length > 40) {
+                actionText = actionText.slice(0, 37) + '...';
             }
             
-            const toggleIcon = isExpanded ? '▴' : '▾';
-            const expandedClass = isExpanded ? 'expanded' : '';
-            
-            let html = `<div class="ci-grid-card ${expandedClass}" data-drug-id="${drugId}">`;
-            html += `<div class="ci-card-header">${drugName.toUpperCase()}</div>`;
-            html += `<div class="ci-effective-dose-display">${effectiveDose.toFixed(1)} ${unit || 'mg'}</div>`;
-            html += `<div class="ci-delta-display ${deltaClass}">${deltaText}</div>`;
-            html += `<div class="ci-input-line">Input ${originalDose} ${unit || 'mg'}</div>`;
-            html += `<div class="ci-action-line">${actionText}</div>`;
-            html += `<div class="ci-details-toggle" onclick="toggleDrugDetails('${drugId}')">${toggleIcon} Details</div>`;
-            
-            if (isExpanded) {
-                html += `<div class="ci-detail-panel">`;
-                html += `<div class="ci-detail-row"><span class="ci-detail-label">Driver</span><span class="ci-detail-value">${driverText}</span></div>`;
-                html += `<div class="ci-detail-row"><span class="ci-detail-label">Confidence</span><span class="ci-detail-value">${confidenceText}</span></div>`;
-                html += `<div class="ci-detail-row"><span class="ci-detail-label">Mechanism</span><span class="ci-detail-value">${pathwaysText}</span></div>`;
-                html += `<div class="ci-detail-row"><span class="ci-detail-label">Transporter</span><span class="ci-detail-value">None</span></div>`;
-                html += `<div class="ci-detail-row"><span class="ci-detail-label">PGx</span><span class="ci-detail-value">Not enabled</span></div>`;
-                html += `</div>`;
-            }
-            
+            let html = `<div class="ci-card ${isExpanded ? 'expanded' : ''}" data-drug-id="${drugId}">`;
+            html += `<div class="ci-title">${drugName}</div>`;
+            html += `<div class="ci-dose">≈ ${effectiveDose.toFixed(1)} ${unit || 'mg'} (exposure-adjusted estimate)</div>`;
+            html += `<div class="ci-delta ${deltaClass}">${deltaText}</div>`;
+            html += `<div class="ci-input">Input: ${originalDose} ${unit || 'mg'}</div>`;
+            html += `<div class="ci-action">${actionText}</div>`;
+            html += `<button class="ci-toggle" onclick="toggleDrugDetails('${drugId}')">Details</button>`;
+            html += `<div class="ci-details">`;
+            html += `<div><strong>Driver:</strong> ${driverText}</div>`;
+            html += `<div><strong>Confidence:</strong> ${confidenceText}</div>`;
+            html += `<div><strong>Pathways:</strong> ${pathwaysText}</div>`;
+            html += `<div><strong>Transporter:</strong> None</div>`;
+            html += `<div><strong>PGx:</strong> Not enabled</div>`;
+            html += `</div>`;
             html += `</div>`;
             
             return html;
@@ -11156,23 +11109,26 @@ render();
         
         // Toggle expansion for a single drug
         function toggleDrugDetails(drugId) {
+            // Collapse all cards first
+            const allCards = document.querySelectorAll('.ci-card');
+            allCards.forEach(card => {
+                if (card.dataset.drugId !== drugId) {
+                    card.classList.remove('expanded');
+                }
+            });
+            
+            // Toggle clicked card
             if (expandedDrugId === drugId) {
                 expandedDrugId = null;
             } else {
                 expandedDrugId = drugId;
             }
             
-            // Re-render multi-drug results
-            if (window.lastMultiDrugInput) {
-                displayMultiDrugResults(window.lastMultiDrugInput);
+            // Apply expansion class
+            const targetCard = document.querySelector(`.ci-card[data-drug-id="${drugId}"]`);
+            if (targetCard) {
+                targetCard.classList.toggle('expanded');
             }
-        }
-        
-        // Calculate grid columns based on drug count
-        function calculateGridColumns(drugCount) {
-            if (drugCount <= 3) return drugCount;
-            if (drugCount === 4) return 4;
-            return 3; // 5+ drugs wrap to rows
         }
         
         // Helper: Calculate overall scores for multi-drug regimen
@@ -12165,16 +12121,16 @@ render();
         
         function determineQTRiskLevel(qtProfile) {
             if (qtProfile.knownRisk.length >= 2) 
-                return { level: 'severe', color: '#c62828', text: 'SEVERE: Multiple Known Risk Drugs' };
+                return { level: 'severe', color: '#c62828', text: 'CRITICAL: Multiple Known Risk Drugs' };
             if (qtProfile.knownRisk.length === 1 && qtProfile.possibleRisk.length >= 1) 
-                return { level: 'high', color: '#d84315', text: 'HIGH RISK: Known + Possible Risk' };
+                return { level: 'high', color: '#d84315', text: 'HIGH: Known + Possible Risk' };
             if (qtProfile.knownRisk.length === 1) 
                 return { level: 'moderate', color: '#ef6c00', text: 'MODERATE: Known Risk Drug Present' };
             if (qtProfile.possibleRisk.length >= 2) 
                 return { level: 'moderate', color: '#ef6c00', text: 'MODERATE: Multiple Possible Risk' };
             if (qtProfile.possibleRisk.length === 1 || qtProfile.conditionalRisk.length >= 2) 
-                return { level: 'low', color: '#ffa726', text: 'LOW: Conditional Risk Present' };
-            return { level: 'minimal', color: '#4caf50', text: 'Minimal QT Risk' };
+                return { level: 'low', color: '#ffa726', text: 'MILD: Conditional Risk Present' };
+            return { level: 'minimal', color: '#4caf50', text: 'Minimal QT Prolongation Potential' };
         }
         
         function renderQTRiskAssessment(medications) {
@@ -12186,7 +12142,7 @@ render();
             
             let html = '<div style="background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);border:2px solid '+riskLevel.color+';border-radius:12px;padding:20px;margin:20px 0;box-shadow:0 4px 6px rgba(0,0,0,0.1);">';
             html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px;">';
-            html += '<h3 style="margin:0;color:#2c3e50;font-size:18px;">⚠️ QT Prolongation Risk Assessment</h3>';
+            html += '<h3 style="margin:0;color:#2c3e50;font-size:18px;">⚠️ QT Prolongation Potential Summary</h3>';
             html += '<div style="background:'+riskLevel.color+';color:white;padding:8px 16px;border-radius:20px;font-weight:bold;font-size:13px;">'+riskLevel.text+'</div></div>';
             html += '<div style="background:white;border-radius:8px;padding:15px;margin-bottom:15px;"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">';
             
@@ -12205,7 +12161,7 @@ render();
             else if (qtProfile.knownRisk.length === 1) 
                 html += '<li>Known Risk drug present. Monitor ECG especially with cofactors (low K+/Mg, bradycardia).</li>';
             
-            html += '<li>QT risk multiplied by cofactors: <strong>hypokalemia</strong> (K+ &lt;3.5), <strong>hypomagnesemia</strong> (Mg &lt;1.7), <strong>bradycardia</strong> (&lt;50 bpm)</li>';
+            html += '<li>QT Risk with Patient-Specific Modifiers: <strong>hypokalemia</strong> (K+ &lt;3.5), <strong>hypomagnesemia</strong> (Mg &lt;1.7), <strong>bradycardia</strong> (&lt;50 bpm)</li>';
             html += '</ul></div>';
             html += '<div style="margin-top:12px;font-size:11px;color:#666;text-align:center;">QT Risk data from CredibleMeds® • KR=Known | PR=Possible | CR=Conditional | SR=Special</div></div>';
             
@@ -12357,9 +12313,9 @@ render();
         
         function determineARSRiskLevel(arsProfile) {
             const total = arsProfile.totalBurden;
-            if (total >= 5) return { level: 'severe', color: '#c62828', text: 'SEVERE: High Anticholinergic Burden (≥5)' };
+            if (total >= 5) return { level: 'severe', color: '#c62828', text: 'CRITICAL: High Anticholinergic Burden (≥5)' };
             if (total >= 3) return { level: 'high', color: '#ef6c00', text: 'HIGH: Significant Anticholinergic Burden (3-4)' };
-            if (total >= 1) return { level: 'moderate', color: '#ffa726', text: 'MODERATE: Mild Anticholinergic Burden (1-2)' };
+            if (total >= 1) return { level: 'moderate', color: '#ffa726', text: 'MILD: Anticholinergic Burden (1-2)' };
             return { level: 'minimal', color: '#4caf50', text: 'MINIMAL: Low Anticholinergic Burden (<1)' };
         }
         
@@ -12372,7 +12328,7 @@ render();
             
             let html = '<div style="background:linear-gradient(135deg,#fff9e6 0%,#ffe4b3 100%);border:2px solid '+riskLevel.color+';border-radius:12px;padding:20px;margin:20px 0;box-shadow:0 4px 6px rgba(0,0,0,0.1);">';
             html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px;">';
-            html += '<h3 style="margin:0;color:#2c3e50;font-size:18px;">🧠 Anticholinergic Risk Scale (ARS)</h3>';
+            html += '<h3 style="margin:0;color:#2c3e50;font-size:18px;">🧠 Cumulative Anticholinergic Load</h3>';
             html += '<div style="background:'+riskLevel.color+';color:white;padding:8px 16px;border-radius:20px;font-weight:bold;font-size:13px;">Total Burden: '+arsProfile.totalBurden+'</div></div>';
             html += '<div style="background:white;border-radius:8px;padding:15px;margin-bottom:15px;">';
             html += '<div style="font-size:24px;font-weight:bold;text-align:center;color:'+riskLevel.color+';margin-bottom:10px;">'+riskLevel.text+'</div>';
@@ -12402,7 +12358,7 @@ render();
             html += '<li><strong>Additive effects:</strong> Each additional point increases risk - avoid polypharmacy when possible</li>';
             html += '<li><strong>Alternative options:</strong> Consider switching high-ARS drugs to lower-ARS alternatives (e.g., sertraline instead of paroxetine)</li>';
             html += '</ul></div>';
-            html += '<div style="margin-top:12px;font-size:11px;color:#666;text-align:center;">Anticholinergic Risk Scale (ARS) • Score ≥3 indicates significant toxicity risk • Based on validated clinical scales</div></div>';
+            html += '<div style="margin-top:12px;font-size:11px;color:#666;text-align:center;">Cumulative Anticholinergic Load • Scores ≥3 reflect elevated anticholinergic burden and warrant clinical review. • Based on validated clinical scales</div></div>';
             
             return html;
         }
@@ -12648,6 +12604,12 @@ render();
         function showSerotoninAssessment() {
             console.log('STRiC: showSerotoninAssessment called');
             const resultsDiv = document.getElementById('serotonin-assessment-results');
+            const stricLinkRow = `
+                <div class="stric-link-row" style="display:flex;justify-content:flex-end;margin:8px 0 12px;">
+                    <a href=\"#\" id=\"open-stric-link\" class=\"aux-tool-link\">Open STRiC Calculator ↗</a>
+                </div>
+            `;
+
             
             // Get current medications
             const medications = getCurrentMedications();
@@ -12664,7 +12626,8 @@ render();
             
             if (serotonergicMeds.length === 0) {
                 console.log('STRiC: No serotonergic drugs, showing message');
-                resultsDiv.innerHTML = `
+                resultsDiv.innerHTML = `${stricLinkRow}
+
                     <div class="info-box" style="margin-top:15px;">
                         <strong>No serotonergic medications detected.</strong>
                         <p style="margin-top:8px;">None of the medications in this regimen have significant serotonergic activity.</p>
@@ -12699,10 +12662,12 @@ render();
             }
             
             // Generate HTML
-            let html = `
+            let html = `${stricLinkRow}
+
                 <div class="result-card" style="margin-top:15px;border-left:4px solid #0ea5e9;">
-                    <h3>🧬 Serotonin Syndrome Risk Assessment (STRiC)</h3>
+                    <h3>🧬 Serotonin Toxicity Mechanism Model (STRiC)</h3>
                     
+                    <div style="margin-top:4px;font-size:12px;color:#6b7280;">Mechanism-Based Pharmacodynamic Model</div>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin:20px 0;">
                         <div style="background:#f0f9ff;padding:15px;border-radius:8px;border-left:4px solid #0ea5e9;">
                             <div style="font-size:11px;color:#666;margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">SLI Score</div>
@@ -12710,7 +12675,7 @@ render();
                         </div>
                         
                         <div style="background:#f0f9ff;padding:15px;border-radius:8px;">
-                            <div style="font-size:11px;color:#666;margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">5-HT₂A Occupancy</div>
+                            <div style="font-size:11px;color:#666;margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">5-HT₂A Occupancy (Modeled Receptor Activation Proxy)</div>
                             <div style="font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;">${(assessment.occupancy * 100).toFixed(1)}%</div>
                         </div>
                         
@@ -13260,7 +13225,96 @@ render();
                     assertClose(t1, 1.0, 'Scenario 4: ABCB1 normal = 1.0');
                     console.log('✅ Scenario 4: ABCB1 normal → 1.0');
 
-                    // Scenario 5: Transporter genotype reduced
+                    // Scenario 5: Transporter genotype
+        // ================================================================
+        // STRiC CALCULATOR MODAL (IFRAME)
+        // ================================================================
+        (function initStricModal() {
+            /**
+             * STRiC modal bootstrapping:
+             * - Works even if modal markup is placed after scripts (or not present yet)
+             * - Uses one reusable modal appended to document.body exactly once
+             */
+            const MODAL_ID = 'stric-modal';
+            const IFRAME_ID = 'stric-iframe';
+            const LINK_SELECTOR = '#open-stric-link';
+            const SRC_FALLBACK = 'STRiC_calculator (2).html';
+
+            const ensureModalExists = () => {
+                let modal = document.getElementById(MODAL_ID);
+                if (!modal) {
+                    modal = document.createElement('div');
+                    modal.className = 'stric-modal';
+                    modal.id = MODAL_ID;
+                    modal.setAttribute('aria-hidden', 'true');
+                    modal.innerHTML = `
+                      <div class="stric-modal-content" role="dialog" aria-modal="true" aria-label="STRiC Calculator">
+                        <button class="stric-close" type="button" aria-label="Close STRiC Calculator">×</button>
+                        <iframe id="${IFRAME_ID}" title="STRiC Calculator" data-src="${SRC_FALLBACK}"></iframe>
+                      </div>
+                    `;
+                    document.body.appendChild(modal);
+                }
+
+                const iframe = document.getElementById(IFRAME_ID);
+                const closeBtn = modal.querySelector('.stric-close');
+                return { modal, iframe, closeBtn };
+            };
+
+            const ensureIframeSrc = (iframe) => {
+                if (!iframe) return;
+                if (!iframe.getAttribute('src')) {
+                    const raw = iframe.getAttribute('data-src') || SRC_FALLBACK;
+                    iframe.setAttribute('src', encodeURI(raw));
+                }
+            };
+
+            const openStric = () => {
+                const { modal, iframe } = ensureModalExists();
+                ensureIframeSrc(iframe);
+                modal.classList.add('active');
+                modal.setAttribute('aria-hidden', 'false');
+            };
+
+            const closeStric = () => {
+                const { modal } = ensureModalExists();
+                modal.classList.remove('active');
+                modal.setAttribute('aria-hidden', 'true');
+            };
+
+            window.openStric = openStric;
+            window.closeStric = closeStric;
+
+            document.addEventListener('click', (e) => {
+                const link = e.target.closest(LINK_SELECTOR);
+                if (link) {
+                    e.preventDefault();
+                    e.stopPropagation(); // prevent collapsing/expanding parent button
+                    openStric();
+                    return;
+                }
+
+                const { modal, closeBtn } = ensureModalExists();
+
+                if (e.target === modal) {
+                    closeStric();
+                    return;
+                }
+
+                if (closeBtn && (e.target === closeBtn || e.target.closest('.stric-close'))) {
+                    closeStric();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                const { modal } = ensureModalExists();
+                if (e.key === 'Escape' && modal.classList.contains('active')) {
+                    closeStric();
+                }
+            });
+        })();;
+
+ reduced
                     const t2 = buildTransporterGenotypeEffect('reduced');
                     assertClose(t2, 1.3, 'Scenario 5: ABCB1 reduced = 1.3');
                     console.log('✅ Scenario 5: ABCB1 reduced → 1.3');
@@ -13278,5 +13332,6 @@ render();
         }
 
     </script>
+
 </body>
 </html>
