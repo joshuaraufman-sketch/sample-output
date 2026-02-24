@@ -27,7 +27,7 @@ export function STRiCPanel({ result }: Props) {
           </div>
           <p style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
             {result.maoiLeverageApplied
-              ? 'MAOI leverage applied to SERT inhibitor stack — serotonergic burden amplified. Concurrent use with serotonergic agents carries substantial mechanism risk.'
+              ? 'MAOI leverage applied to SERT inhibitor stack — serotonergic burden amplified. Concurrent use with serotonergic agents produces substantial serotonergic mechanism burden.'
               : 'MAOI identified. No concurrent SERT inhibitors detected in this regimen.'
             }
           </p>

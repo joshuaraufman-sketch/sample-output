@@ -1,16 +1,165 @@
-import type { ExposureResult } from '../../engine/types';
+import { useEffect, useState } from 'react';
+import type { ExposureResult, SeverityTier } from '../../engine/types';
 import { SeverityBadge } from '../shared/SeverityBadge';
 import { CollapsibleSection } from '../shared/CollapsibleSection';
 import { ExposureBar } from '../charts/ExposureBar';
-import { ENGINE_TIER_TO_EXPOSURE_TIER } from '../charts/tierStyles';
+import { ENGINE_TIER_TO_EXPOSURE_TIER, EXPOSURE_TIER_STYLES } from '../charts/tierStyles';
+import { maxSeverity } from '../../engine/pk/severity';
 
 interface Props {
   results: ExposureResult[];
 }
 
+// ── Management consideration text by tier ────────────────────────────────────
+
+const MANAGEMENT_CONSIDERATION: Record<SeverityTier, string> = {
+  critical:
+    'Management Consideration: Alternative agent may be warranted under current exposure parameters.',
+  high:
+    'Management Consideration: Alternative agent may be warranted under current exposure parameters.',
+  moderate:
+    'Management Consideration: Dose evaluation may be appropriate under current modeled exposure parameters.',
+  mild:
+    'Management Consideration: Enhanced monitoring consistent with current modeled exposure shift may be appropriate.',
+  minimal: '',
+};
+
+// ── Interpretation text by overall tier ──────────────────────────────────────
+
+const INTERPRETATION_TEXT: Record<SeverityTier, string> = {
+  critical:
+    'Modeled exposure substantially exceeds baseline equivalence under current parameters. ' +
+    'This reflects pharmacokinetic amplification consistent with regimen structure and patient inputs. ' +
+    'Evaluate regimen strategy and dose planning in context of clinical objectives.',
+  high:
+    'Modeled exposure substantially exceeds baseline equivalence under current parameters. ' +
+    'This reflects pharmacokinetic amplification consistent with regimen structure and patient inputs. ' +
+    'Evaluate regimen strategy and dose planning in context of clinical objectives.',
+  moderate:
+    'Modeled exposure exceeds baseline equivalence under current parameters. ' +
+    'This reflects pharmacokinetic modification consistent with regimen composition. ' +
+    'Dose planning and monitoring parameters warrant evaluation in clinical context.',
+  mild:
+    'Modeled exposure reflects moderate deviation from baseline equivalence. ' +
+    'Pharmacokinetic interaction is mechanistically identified but remains within monitored range. ' +
+    'Periodic reassessment consistent with clinical objectives.',
+  minimal:
+    'Modeled exposure is consistent with near-baseline equivalence under current regimen parameters. ' +
+    'No substantial pharmacokinetic amplification identified at current modeling inputs.',
+};
+
+// ── Block 3: Exposure Shift Comparison ──────────────────────────────────────
+
+function ExposureShiftComparison({ results }: { results: ExposureResult[] }) {
+  const [animated, setAnimated] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setAnimated(true), 50);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const hasCapped = results.some(r => Math.round(r.aucRatio * 100) > 200);
+
+  return (
+    <div style={{
+      marginBottom: '16px',
+      padding: '14px 16px',
+      background: 'var(--surface-card)',
+      border: '1px solid var(--border-subtle)',
+      borderRadius: '8px',
+    }}>
+      <div style={{
+        fontSize: '10px',
+        fontWeight: 700,
+        letterSpacing: '0.07em',
+        textTransform: 'uppercase',
+        color: 'var(--text-muted)',
+        marginBottom: '4px',
+      }}>
+        Exposure Shift Comparison
+      </div>
+      <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginBottom: '12px' }}>
+        Baseline implicitly 100%. Bars represent modeled exposure only.
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        {results.map(r => {
+          const pct = Math.round(r.aucRatio * 100);
+          const barWidth = Math.min(100, (Math.max(0, pct) / 200) * 100);
+          const exposureTier = ENGINE_TIER_TO_EXPOSURE_TIER[r.severityTier];
+          const colors = EXPOSURE_TIER_STYLES[exposureTier];
+          const isCapped = pct > 200;
+
+          return (
+            <div
+              key={r.drugId}
+              role="listitem"
+              aria-label={`${r.displayName}: ${pct}% modeled exposure`}
+              style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
+            >
+              <span style={{
+                fontSize: '11px',
+                fontWeight: 600,
+                color: 'var(--text-secondary)',
+                width: '110px',
+                flexShrink: 0,
+              }}>
+                {r.displayName}
+              </span>
+
+              <div style={{
+                flex: 1,
+                height: '8px',
+                background: 'var(--surface-overlay)',
+                borderRadius: '4px',
+                overflow: 'hidden',
+              }}>
+                <div style={{
+                  width: animated ? `${barWidth}%` : '0%',
+                  height: '100%',
+                  background: colors.bar,
+                  borderRadius: '4px',
+                  transition: 'width 500ms ease-out',
+                }} />
+              </div>
+
+              <span style={{
+                fontSize: '11px',
+                fontFamily: 'var(--font-mono)',
+                color: colors.text,
+                fontWeight: 700,
+                width: '52px',
+                flexShrink: 0,
+                textAlign: 'right',
+              }}>
+                {pct}%{isCapped ? '*' : ''}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Single scale caption — shown once */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', paddingLeft: '120px', paddingRight: '62px' }}>
+        <span style={{ fontSize: '9px', color: 'var(--text-muted)' }}>0%</span>
+        <span style={{ fontSize: '9px', color: 'var(--text-muted)' }}>Visual scale capped at 200%.</span>
+        <span style={{ fontSize: '9px', color: 'var(--text-muted)' }}>200%</span>
+      </div>
+
+      {hasCapped && (
+        <p style={{ fontSize: '9px', color: 'var(--text-muted)', marginTop: '4px', paddingLeft: '120px' }}>
+          * Actual modeled value exceeds 200% — bar is visually capped.
+        </p>
+      )}
+    </div>
+  );
+}
+
+// ── Block 4: Individual drug card ────────────────────────────────────────────
 
 function ExposureCard({ result }: { result: ExposureResult }) {
-  const changePct = result.exposureChangePct;
+  const modeledExposurePct = Math.round(result.aucRatio * 100);
+  const managementNote = MANAGEMENT_CONSIDERATION[result.severityTier];
 
   return (
     <div style={{
@@ -28,14 +177,20 @@ function ExposureCard({ result }: { result: ExposureResult }) {
           </h3>
           {result.inputDose && (
             <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-              {result.inputDose} {result.inputUnit ?? 'mg'} input
+              Entered Dose: {result.inputDose} {result.inputUnit ?? 'mg'}
             </span>
           )}
         </div>
-        <SeverityBadge tier={result.severityTier} />
+        {/* Shift Tier badge */}
+        <div style={{ textAlign: 'right' }}>
+          <div style={{ fontSize: '9px', color: 'var(--text-muted)', marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+            Shift Tier
+          </div>
+          <SeverityBadge tier={result.severityTier} />
+        </div>
       </div>
 
-      {/* Key metrics */}
+      {/* Key metrics — Block 4 columns */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '12px' }}>
         {/* AUC Ratio */}
         <div style={{ background: 'var(--surface-raised)', padding: '10px 12px', borderRadius: '7px' }}>
@@ -53,26 +208,30 @@ function ExposureCard({ result }: { result: ExposureResult }) {
           </div>
         </div>
 
-        {/* Exposure Change */}
+        {/* Modeled Exposure (was "Exposure Δ") */}
         <div style={{ background: 'var(--surface-raised)', padding: '10px 12px', borderRadius: '7px' }}>
           <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>
-            Exposure Δ
+            Modeled Exposure
           </div>
           <div style={{
             fontSize: '20px',
             fontWeight: 700,
             fontFamily: 'var(--font-mono)',
-            color: changePct > 0 ? 'var(--tier-high)' : changePct < 0 ? 'var(--tier-mild)' : 'var(--text-secondary)',
+            color: modeledExposurePct > 100
+              ? `var(--tier-${result.severityTier})`
+              : modeledExposurePct < 100
+                ? 'var(--tier-mild)'
+                : 'var(--text-secondary)',
             letterSpacing: '-0.02em',
           }}>
-            {changePct > 0 ? '+' : ''}{changePct.toFixed(0)}%
+            {modeledExposurePct}%
           </div>
         </div>
 
-        {/* Adjusted Dose Equivalent */}
+        {/* Effective Dose (was "Dose Equiv.") */}
         <div style={{ background: 'var(--surface-raised)', padding: '10px 12px', borderRadius: '7px' }}>
           <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>
-            Dose Equiv.
+            Effective Dose
           </div>
           <div style={{
             fontSize: '16px',
@@ -89,10 +248,10 @@ function ExposureCard({ result }: { result: ExposureResult }) {
         </div>
       </div>
 
-      {/* Exposure Bar — replaces the old AUCBar */}
+      {/* Block 2: Exposure Visualization (ExposureBar per drug) */}
       <ExposureBar
         baseline={100}
-        modeled={Math.round(result.aucRatio * 100)}
+        modeled={modeledExposurePct}
         tier={ENGINE_TIER_TO_EXPOSURE_TIER[result.severityTier]}
       />
 
@@ -111,6 +270,21 @@ function ExposureCard({ result }: { result: ExposureResult }) {
           {result.mechanismSummary}
         </p>
       </div>
+
+      {/* Management Consideration */}
+      {managementNote && (
+        <div style={{
+          marginTop: '10px',
+          padding: '8px 12px',
+          background: `var(--tier-${result.severityTier}-bg)`,
+          border: `1px solid var(--tier-${result.severityTier}-border)`,
+          borderRadius: '6px',
+        }}>
+          <p style={{ fontSize: '11px', color: `var(--tier-${result.severityTier})`, lineHeight: 1.5 }}>
+            {managementNote}
+          </p>
+        </div>
+      )}
 
       {/* Pathway Breakdown */}
       {result.pathwayContributions.length > 0 && (
@@ -225,12 +399,44 @@ function ExposureCard({ result }: { result: ExposureResult }) {
   );
 }
 
+// ── Block 5: Exposure Shift Interpretation ───────────────────────────────────
+
+function ExposureShiftInterpretation({ tier }: { tier: SeverityTier }) {
+  return (
+    <div style={{
+      marginTop: '4px',
+      padding: '12px 14px',
+      background: 'var(--surface-raised)',
+      borderRadius: '7px',
+      borderLeft: `3px solid var(--tier-${tier})`,
+    }}>
+      <div style={{
+        fontSize: '10px',
+        fontWeight: 700,
+        letterSpacing: '0.07em',
+        textTransform: 'uppercase',
+        color: 'var(--text-muted)',
+        marginBottom: '6px',
+      }}>
+        Exposure Shift Interpretation
+      </div>
+      <p style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+        {INTERPRETATION_TEXT[tier]}
+      </p>
+    </div>
+  );
+}
+
+// ── Main Panel ────────────────────────────────────────────────────────────────
+
 export function ExposurePanel({ results }: Props) {
   if (results.length === 0) return null;
 
+  const overallTier = maxSeverity(results.map(r => r.severityTier));
+
   return (
     <CollapsibleSection
-      title="Exposure-Equivalent Dose"
+      title="Medication-Level Exposure Shifts"
       badge={
         <span style={{
           fontSize: '10px',
@@ -244,14 +450,24 @@ export function ExposurePanel({ results }: Props) {
         </span>
       }
     >
-      <div style={{ marginBottom: '8px' }}>
+      <div>
         <p style={{ fontSize: '11px', color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: '16px' }}>
-          Exposure-equivalent doses (≈) are PK-modeled estimates of comparative systemic exposure.
-          They reflect mechanism-derived pathway analysis, not therapeutic recommendations.
+          Modeled exposures reflect mechanism-derived pathway analysis relative to unadjusted baseline.
+          Effective dose estimates (≈) are PK-modeled comparatives. These are not therapeutic recommendations.
         </p>
+
+        {/* Block 3: Exposure Shift Comparison — shown when multiple drugs */}
+        {results.length > 1 && (
+          <ExposureShiftComparison results={results} />
+        )}
+
+        {/* Block 2 + 4: Per-drug visualization and metrics */}
         {results.map(r => (
           <ExposureCard key={r.drugId} result={r} />
         ))}
+
+        {/* Block 5: Interpretation */}
+        <ExposureShiftInterpretation tier={overallTier} />
       </div>
     </CollapsibleSection>
   );

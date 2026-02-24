@@ -42,7 +42,7 @@ export function QTPanel({ result }: Props) {
             padding: '14px 16px',
           }}>
             <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-muted)', marginBottom: '6px' }}>
-              QT Risk — Patient-Specific
+              QT Potential — Patient-Specific
             </div>
             <div style={{ marginBottom: '8px' }}>
               <SeverityBadge tier={result.patientModifiedTier} size="lg" />
@@ -141,7 +141,7 @@ export function QTPanel({ result }: Props) {
         <p style={{ fontSize: '10px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
           QT Prolongation Potential reflects modeled vulnerability based on pharmacological mechanism.
           This is not a prediction of torsades de pointes or arrhythmic events.
-          Risk codes: KR = Known Risk, PR = Possible Risk, CR = Conditional Risk.
+          Classification codes: KR = Known QT Prolongation Agent, PR = Possible QT Prolongation Agent, CR = Conditional QT Prolongation Agent.
         </p>
       </div>
     </CollapsibleSection>

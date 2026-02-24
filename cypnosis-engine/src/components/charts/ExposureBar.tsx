@@ -86,7 +86,7 @@ export function ExposureBar({
           marginBottom: '14px',
         }}
       >
-        Exposure Comparison
+        Exposure Visualization — Current Scenario
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

@@ -231,7 +231,7 @@ function EmptyState() {
         width: '100%',
       }}>
         {[
-          { label: 'Exposure-Equivalent Dose', icon: '◎', desc: 'fm decomposition · AUC ratio · clearance reconstruction' },
+          { label: 'Medication-Level Exposure Shifts', icon: '◎', desc: 'fm decomposition · AUC ratio · clearance reconstruction' },
           { label: 'Interaction Complexity', icon: '⬡', desc: 'Edge mapping · stacking depth · pathway conflicts' },
           { label: 'Serotonin (STRiC)', icon: '◉', desc: 'SERT inhibition · MAOI leverage · receptor burden' },
           { label: 'QT Potential', icon: '◫', desc: 'Concentration-dependent · patient modifiers' },
