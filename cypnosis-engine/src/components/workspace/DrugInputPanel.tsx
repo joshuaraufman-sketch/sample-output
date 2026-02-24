@@ -1,0 +1,357 @@
+import { useState } from 'react';
+import { searchDrugs } from '../../data/drugs/index';
+import type { DrugInput } from '../../engine/types';
+import type { DrugCard } from '../../data/schema';
+
+interface DrugRow {
+  id: string;  // internal row id
+  drugName: string;
+  drugId: string | null;
+  resolvedCard: DrugCard | null;
+  dose: string;
+  unit: 'mg' | 'mcg' | 'g';
+}
+
+function createRow(): DrugRow {
+  return {
+    id: Math.random().toString(36).slice(2),
+    drugName: '',
+    drugId: null,
+    resolvedCard: null,
+    dose: '',
+    unit: 'mg',
+  };
+}
+
+interface Props {
+  onAnalyze: (inputs: DrugInput[]) => void;
+  isLoading: boolean;
+}
+
+export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
+  const [rows, setRows] = useState<DrugRow[]>([createRow(), createRow()]);
+  const [activeAutocomplete, setActiveAutocomplete] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<DrugCard[]>([]);
+
+  const updateRow = (rowId: string, patch: Partial<DrugRow>) => {
+    setRows(rows => rows.map(r => r.id === rowId ? { ...r, ...patch } : r));
+  };
+
+  const handleDrugNameChange = (rowId: string, value: string) => {
+    updateRow(rowId, { drugName: value, drugId: null, resolvedCard: null });
+    if (value.trim().length >= 2) {
+      const results = searchDrugs(value, 8);
+      setSuggestions(results);
+      setActiveAutocomplete(rowId);
+    } else {
+      setActiveAutocomplete(null);
+      setSuggestions([]);
+    }
+  };
+
+  const selectDrug = (rowId: string, drug: DrugCard) => {
+    updateRow(rowId, {
+      drugName: drug.displayName,
+      drugId: drug.id,
+      resolvedCard: drug,
+    });
+    setActiveAutocomplete(null);
+    setSuggestions([]);
+  };
+
+  const addRow = () => {
+    if (rows.length < 10) setRows(r => [...r, createRow()]);
+  };
+
+  const removeRow = (rowId: string) => {
+    if (rows.length > 1) setRows(r => r.filter(row => row.id !== rowId));
+  };
+
+  const validRows = rows.filter(r => r.drugId !== null);
+
+  const handleAnalyze = () => {
+    const inputs: DrugInput[] = validRows.map(r => ({
+      drugId: r.drugId!,
+      dose: r.dose ? parseFloat(r.dose) : undefined,
+      unit: r.unit,
+    }));
+    onAnalyze(inputs);
+  };
+
+  return (
+    <div style={{ padding: '24px' }}>
+      {/* Header */}
+      <div style={{ marginBottom: '20px' }}>
+        <h2 style={{
+          fontSize: '13px',
+          fontWeight: 700,
+          letterSpacing: '0.06em',
+          textTransform: 'uppercase',
+          color: 'var(--text-muted)',
+          marginBottom: '4px',
+        }}>
+          Regimen Builder
+        </h2>
+        <p style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+          Enter medications for mechanism-based PK/PD analysis.
+        </p>
+      </div>
+
+      {/* Drug Rows */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
+        {rows.map((row, index) => (
+          <div key={row.id} style={{ position: 'relative' }}>
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: '22px 1fr 110px 72px auto',
+              gap: '8px',
+              alignItems: 'center',
+            }}>
+              {/* Row number */}
+              <span style={{
+                fontSize: '10px',
+                color: 'var(--text-muted)',
+                fontWeight: 700,
+                textAlign: 'right',
+                paddingRight: '4px',
+              }}>
+                {index + 1}
+              </span>
+
+              {/* Drug name input */}
+              <div style={{ position: 'relative' }}>
+                <input
+                  type="text"
+                  value={row.drugName}
+                  onChange={e => handleDrugNameChange(row.id, e.target.value)}
+                  onFocus={() => {
+                    if (row.drugName.length >= 2) {
+                      setSuggestions(searchDrugs(row.drugName, 8));
+                      setActiveAutocomplete(row.id);
+                    }
+                  }}
+                  onBlur={() => {
+                    // Delay to allow click on suggestion
+                    setTimeout(() => setActiveAutocomplete(null), 150);
+                  }}
+                  placeholder="Drug name..."
+                  autoComplete="off"
+                  style={{
+                    width: '100%',
+                    padding: '8px 10px',
+                    background: 'var(--surface-card)',
+                    border: `1px solid ${row.resolvedCard ? 'var(--accent-dim)' : 'var(--border-default)'}`,
+                    borderRadius: '6px',
+                    color: 'var(--text-primary)',
+                    outline: 'none',
+                    transition: 'border-color 0.15s',
+                    fontSize: '13px',
+                  }}
+                  onFocusCapture={e => { (e.target as HTMLInputElement).style.borderColor = 'var(--accent)'; }}
+                  onBlurCapture={e => {
+                    (e.target as HTMLInputElement).style.borderColor = row.resolvedCard ? 'var(--accent-dim)' : 'var(--border-default)';
+                  }}
+                />
+
+                {/* Resolution indicator */}
+                {row.resolvedCard && (
+                  <span style={{
+                    position: 'absolute',
+                    right: '8px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    fontSize: '10px',
+                    color: 'var(--accent)',
+                  }}>
+                    ✓
+                  </span>
+                )}
+
+                {/* Autocomplete dropdown */}
+                {activeAutocomplete === row.id && suggestions.length > 0 && (
+                  <div style={{
+                    position: 'absolute',
+                    top: 'calc(100% + 4px)',
+                    left: 0,
+                    right: 0,
+                    background: 'var(--surface-overlay)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: '8px',
+                    overflow: 'hidden',
+                    zIndex: 100,
+                    boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+                  }}>
+                    {suggestions.map(drug => (
+                      <button
+                        key={drug.id}
+                        onMouseDown={() => selectDrug(row.id, drug)}
+                        style={{
+                          width: '100%',
+                          padding: '8px 12px',
+                          background: 'none',
+                          border: 'none',
+                          color: 'var(--text-primary)',
+                          textAlign: 'left',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '2px',
+                          borderBottom: '1px solid var(--border-subtle)',
+                          transition: 'background 0.1s',
+                        }}
+                        onMouseEnter={e => { (e.currentTarget).style.background = 'var(--surface-card)'; }}
+                        onMouseLeave={e => { (e.currentTarget).style.background = 'none'; }}
+                      >
+                        <span style={{ fontSize: '13px', fontWeight: 500 }}>{drug.displayName}</span>
+                        <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+                          {drug.drugClass}
+                          {drug.aliases.length > 0 && ` · ${drug.aliases.slice(0, 2).join(', ')}`}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Dose input */}
+              <input
+                type="number"
+                value={row.dose}
+                onChange={e => updateRow(row.id, { dose: e.target.value })}
+                placeholder="Dose"
+                min="0"
+                step="0.1"
+                style={{
+                  padding: '8px 10px',
+                  background: 'var(--surface-card)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: '6px',
+                  color: 'var(--text-primary)',
+                  outline: 'none',
+                  width: '100%',
+                  fontSize: '13px',
+                }}
+              />
+
+              {/* Unit select */}
+              <select
+                value={row.unit}
+                onChange={e => updateRow(row.id, { unit: e.target.value as any })}
+                style={{
+                  padding: '8px 6px',
+                  background: 'var(--surface-card)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: '6px',
+                  color: 'var(--text-secondary)',
+                  outline: 'none',
+                  width: '100%',
+                  fontSize: '12px',
+                  cursor: 'pointer',
+                }}
+              >
+                <option value="mg">mg</option>
+                <option value="mcg">mcg</option>
+                <option value="g">g</option>
+              </select>
+
+              {/* Remove button */}
+              <button
+                onClick={() => removeRow(row.id)}
+                disabled={rows.length <= 1}
+                style={{
+                  padding: '6px 8px',
+                  background: 'none',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: '6px',
+                  color: rows.length <= 1 ? 'var(--border-default)' : 'var(--text-muted)',
+                  cursor: rows.length <= 1 ? 'default' : 'pointer',
+                  transition: 'color 0.15s, border-color 0.15s',
+                  fontSize: '14px',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+                onMouseEnter={e => {
+                  if (rows.length > 1) {
+                    (e.currentTarget).style.color = '#f85149';
+                    (e.currentTarget).style.borderColor = '#f85149';
+                  }
+                }}
+                onMouseLeave={e => {
+                  (e.currentTarget).style.color = 'var(--text-muted)';
+                  (e.currentTarget).style.borderColor = 'var(--border-default)';
+                }}
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Add Drug */}
+      <button
+        onClick={addRow}
+        disabled={rows.length >= 10}
+        style={{
+          width: '100%',
+          padding: '8px',
+          background: 'none',
+          border: '1px dashed var(--border-strong)',
+          borderRadius: '6px',
+          color: 'var(--text-muted)',
+          cursor: rows.length >= 10 ? 'default' : 'pointer',
+          fontSize: '12px',
+          transition: 'all 0.15s',
+          marginBottom: '20px',
+        }}
+        onMouseEnter={e => {
+          if (rows.length < 10) {
+            (e.currentTarget).style.borderColor = 'var(--accent)';
+            (e.currentTarget).style.color = 'var(--accent)';
+          }
+        }}
+        onMouseLeave={e => {
+          (e.currentTarget).style.borderColor = 'var(--border-strong)';
+          (e.currentTarget).style.color = 'var(--text-muted)';
+        }}
+      >
+        + Add Drug
+      </button>
+
+      {/* Analyze Button */}
+      <button
+        onClick={handleAnalyze}
+        disabled={validRows.length < 1 || isLoading}
+        style={{
+          width: '100%',
+          padding: '12px',
+          background: validRows.length >= 1 ? 'var(--accent-dim)' : 'var(--surface-overlay)',
+          border: `1px solid ${validRows.length >= 1 ? 'var(--accent)' : 'var(--border-default)'}`,
+          borderRadius: '8px',
+          color: validRows.length >= 1 ? '#fff' : 'var(--text-muted)',
+          cursor: validRows.length >= 1 && !isLoading ? 'pointer' : 'default',
+          fontSize: '13px',
+          fontWeight: 600,
+          letterSpacing: '0.03em',
+          transition: 'all 0.15s',
+        }}
+        onMouseEnter={e => {
+          if (validRows.length >= 1 && !isLoading) {
+            (e.currentTarget).style.background = 'var(--accent)';
+          }
+        }}
+        onMouseLeave={e => {
+          (e.currentTarget).style.background = validRows.length >= 1 ? 'var(--accent-dim)' : 'var(--surface-overlay)';
+        }}
+      >
+        {isLoading ? 'Modeling...' : `Run Analysis · ${validRows.length} Drug${validRows.length !== 1 ? 's' : ''}`}
+      </button>
+
+      {/* Drug count note */}
+      {validRows.length === 0 && (
+        <p style={{ fontSize: '11px', color: 'var(--text-muted)', textAlign: 'center', marginTop: '10px' }}>
+          Enter at least one drug to run the analysis
+        </p>
+      )}
+    </div>
+  );
+}
