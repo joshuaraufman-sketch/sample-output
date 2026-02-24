@@ -5,12 +5,14 @@ import { CollapsibleSection } from '../shared/CollapsibleSection';
 import { ExposureBar } from '../charts/ExposureBar';
 import { ENGINE_TIER_TO_EXPOSURE_TIER, EXPOSURE_TIER_STYLES } from '../charts/tierStyles';
 import { maxSeverity } from '../../engine/pk/severity';
+import { type DrugResult } from '../../utils/computeDefaultExpansion';
+import { DrugImpactSection } from '../results/DrugImpactSection';
 
 interface Props {
   results: ExposureResult[];
 }
 
-// ── Management consideration text by tier ────────────────────────────────────
+// ── Management consideration text by engine tier ─────────────────────────────
 
 const MANAGEMENT_CONSIDERATION: Record<SeverityTier, string> = {
   critical:
@@ -48,7 +50,76 @@ const INTERPRETATION_TEXT: Record<SeverityTier, string> = {
     'No substantial pharmacokinetic amplification identified at current modeling inputs.',
 };
 
-// ── Block 3: Exposure Shift Comparison ──────────────────────────────────────
+// ── Map ExposureResult[] → DrugResult[] ──────────────────────────────────────
+
+const MANAGEMENT_PREFIX = 'Management Consideration: ';
+
+function mapToDrugResults(
+  results: ExposureResult[],
+  displayNameById: Record<string, string>
+): DrugResult[] {
+  return results.map(r => {
+    const exposureTier = ENGINE_TIER_TO_EXPOSURE_TIER[r.severityTier];
+    const modeledPct = Math.round(r.aucRatio * 100);
+
+    // Mechanistic contributor strings from pathway breakdown
+    let contributors: string[] = r.pathwayContributions
+      .filter(p => p.fm > 0.05 && p.perpetrators.length > 0)
+      .sort((a, b) => b.fm - a.fm)
+      .slice(0, 5)
+      .map(p => {
+        const role = p.perpetrators[0]?.role ?? 'modifier';
+        const names = p.perpetrators
+          .map(pp => displayNameById[pp.drugId] ?? pp.drugId)
+          .join(', ');
+        return `${p.pathway} ${role} via ${names} (fm ${(p.fm * 100).toFixed(0)}%)`;
+      });
+
+    // Fallback: pathway-only strings if no perpetrators
+    if (contributors.length === 0) {
+      contributors = r.pathwayContributions
+        .filter(p => p.fm > 0.05)
+        .sort((a, b) => b.fm - a.fm)
+        .slice(0, 4)
+        .map(p => `${p.pathway} (fm ${(p.fm * 100).toFixed(0)}%)`);
+    }
+
+    // Final fallback: mechanism summary sentence
+    if (contributors.length === 0) {
+      contributors = [r.mechanismSummary];
+    }
+
+    // Perpetrator display names (drugs that affect this drug's clearance)
+    const perpetratorNames = new Set<string>();
+    r.pathwayContributions.forEach(p =>
+      p.perpetrators.forEach(pp =>
+        perpetratorNames.add(displayNameById[pp.drugId] ?? pp.drugId)
+      )
+    );
+    const affectedBy =
+      perpetratorNames.size > 0 ? [...perpetratorNames] : undefined;
+
+    // Strip prefix — card footer labels "Management Consideration" separately
+    const rawNote = MANAGEMENT_CONSIDERATION[r.severityTier];
+    const managementConsideration = rawNote.startsWith(MANAGEMENT_PREFIX)
+      ? rawNote.slice(MANAGEMENT_PREFIX.length)
+      : rawNote;
+
+    return {
+      id: r.drugId,
+      name: r.displayName,
+      shiftTier: exposureTier,
+      modeledExposurePercent: modeledPct,
+      prescribedDose: r.inputDose,
+      effectiveDoseEquivalent: r.adjustedDoseEquivalent,
+      mechanisticContributors: contributors,
+      affectedBy,
+      managementConsideration,
+    };
+  });
+}
+
+// ── Block 3: Exposure Shift Comparison ───────────────────────────────────────
 
 function ExposureShiftComparison({ results }: { results: ExposureResult[] }) {
   const [animated, setAnimated] = useState(false);
@@ -106,7 +177,6 @@ function ExposureShiftComparison({ results }: { results: ExposureResult[] }) {
               }}>
                 {r.displayName}
               </span>
-
               <div style={{
                 flex: 1,
                 height: '8px',
@@ -122,7 +192,6 @@ function ExposureShiftComparison({ results }: { results: ExposureResult[] }) {
                   transition: 'width 500ms ease-out',
                 }} />
               </div>
-
               <span style={{
                 fontSize: '11px',
                 fontFamily: 'var(--font-mono)',
@@ -139,7 +208,7 @@ function ExposureShiftComparison({ results }: { results: ExposureResult[] }) {
         })}
       </div>
 
-      {/* Single scale caption — shown once */}
+      {/* Single scale caption */}
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', paddingLeft: '120px', paddingRight: '62px' }}>
         <span style={{ fontSize: '9px', color: 'var(--text-muted)' }}>0%</span>
         <span style={{ fontSize: '9px', color: 'var(--text-muted)' }}>Visual scale capped at 200%.</span>
@@ -155,7 +224,7 @@ function ExposureShiftComparison({ results }: { results: ExposureResult[] }) {
   );
 }
 
-// ── Block 4: Individual drug card ────────────────────────────────────────────
+// ── Block 4: Individual drug card ─────────────────────────────────────────────
 
 function ExposureCard({ result }: { result: ExposureResult }) {
   const modeledExposurePct = Math.round(result.aucRatio * 100);
@@ -181,7 +250,6 @@ function ExposureCard({ result }: { result: ExposureResult }) {
             </span>
           )}
         </div>
-        {/* Shift Tier badge */}
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontSize: '9px', color: 'var(--text-muted)', marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
             Shift Tier
@@ -190,25 +258,17 @@ function ExposureCard({ result }: { result: ExposureResult }) {
         </div>
       </div>
 
-      {/* Key metrics — Block 4 columns */}
+      {/* Key metrics: AUC Ratio | Modeled Exposure | Effective Dose */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '12px' }}>
-        {/* AUC Ratio */}
         <div style={{ background: 'var(--surface-raised)', padding: '10px 12px', borderRadius: '7px' }}>
           <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>
             AUC Ratio
           </div>
-          <div style={{
-            fontSize: '20px',
-            fontWeight: 700,
-            fontFamily: 'var(--font-mono)',
-            color: `var(--tier-${result.severityTier})`,
-            letterSpacing: '-0.02em',
-          }}>
+          <div style={{ fontSize: '20px', fontWeight: 700, fontFamily: 'var(--font-mono)', color: `var(--tier-${result.severityTier})`, letterSpacing: '-0.02em' }}>
             {result.aucRatio.toFixed(2)}×
           </div>
         </div>
 
-        {/* Modeled Exposure (was "Exposure Δ") */}
         <div style={{ background: 'var(--surface-raised)', padding: '10px 12px', borderRadius: '7px' }}>
           <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>
             Modeled Exposure
@@ -228,41 +288,25 @@ function ExposureCard({ result }: { result: ExposureResult }) {
           </div>
         </div>
 
-        {/* Effective Dose (was "Dose Equiv.") */}
         <div style={{ background: 'var(--surface-raised)', padding: '10px 12px', borderRadius: '7px' }}>
           <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>
             Effective Dose
           </div>
-          <div style={{
-            fontSize: '16px',
-            fontWeight: 700,
-            fontFamily: 'var(--font-mono)',
-            color: 'var(--text-primary)',
-            letterSpacing: '-0.02em',
-          }}>
-            {result.adjustedDoseEquivalent !== undefined
-              ? `≈ ${result.adjustedDoseEquivalent} mg`
-              : '—'
-            }
+          <div style={{ fontSize: '16px', fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+            {result.adjustedDoseEquivalent !== undefined ? `≈ ${result.adjustedDoseEquivalent} mg` : '—'}
           </div>
         </div>
       </div>
 
-      {/* Block 2: Exposure Visualization (ExposureBar per drug) */}
+      {/* Block 2: Exposure Visualization */}
       <ExposureBar
         baseline={100}
         modeled={modeledExposurePct}
         tier={ENGINE_TIER_TO_EXPOSURE_TIER[result.severityTier]}
       />
 
-      {/* Mechanism Summary */}
-      <div style={{
-        marginTop: '12px',
-        padding: '10px 12px',
-        background: 'var(--surface-raised)',
-        borderRadius: '6px',
-        borderLeft: `3px solid var(--tier-${result.severityTier})`,
-      }}>
+      {/* Mechanism */}
+      <div style={{ marginTop: '12px', padding: '10px 12px', background: 'var(--surface-raised)', borderRadius: '6px', borderLeft: `3px solid var(--tier-${result.severityTier})` }}>
         <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '5px' }}>
           Mechanism
         </div>
@@ -273,13 +317,7 @@ function ExposureCard({ result }: { result: ExposureResult }) {
 
       {/* Management Consideration */}
       {managementNote && (
-        <div style={{
-          marginTop: '10px',
-          padding: '8px 12px',
-          background: `var(--tier-${result.severityTier}-bg)`,
-          border: `1px solid var(--tier-${result.severityTier}-border)`,
-          borderRadius: '6px',
-        }}>
+        <div style={{ marginTop: '10px', padding: '8px 12px', background: `var(--tier-${result.severityTier}-bg)`, border: `1px solid var(--tier-${result.severityTier}-border)`, borderRadius: '6px' }}>
           <p style={{ fontSize: '11px', color: `var(--tier-${result.severityTier})`, lineHeight: 1.5 }}>
             {managementNote}
           </p>
@@ -297,32 +335,11 @@ function ExposureCard({ result }: { result: ExposureResult }) {
               .filter(p => p.fm > 0.01)
               .sort((a, b) => b.fm - a.fm)
               .map(p => (
-                <div key={p.pathway} style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '5px 8px',
-                  background: 'var(--surface-overlay)',
-                  borderRadius: '5px',
-                }}>
-                  <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--accent)', minWidth: '70px' }}>
-                    {p.pathway}
-                  </span>
-                  <span style={{ fontSize: '10px', color: 'var(--text-muted)', minWidth: '40px' }}>
-                    fm {(p.fm * 100).toFixed(0)}%
-                  </span>
-                  <div style={{
-                    flex: 1,
-                    height: '3px',
-                    background: 'var(--border-default)',
-                    borderRadius: '2px',
-                    overflow: 'hidden',
-                  }}>
-                    <div style={{
-                      width: `${Math.min(100, p.fm * 100)}%`,
-                      height: '100%',
-                      background: p.netMultiplier > 1.5 ? 'var(--tier-high)' : p.netMultiplier > 1.1 ? 'var(--tier-moderate)' : p.netMultiplier < 0.8 ? 'var(--tier-mild)' : 'var(--text-muted)',
-                    }} />
+                <div key={p.pathway} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '5px 8px', background: 'var(--surface-overlay)', borderRadius: '5px' }}>
+                  <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--accent)', minWidth: '70px' }}>{p.pathway}</span>
+                  <span style={{ fontSize: '10px', color: 'var(--text-muted)', minWidth: '40px' }}>fm {(p.fm * 100).toFixed(0)}%</span>
+                  <div style={{ flex: 1, height: '3px', background: 'var(--border-default)', borderRadius: '2px', overflow: 'hidden' }}>
+                    <div style={{ width: `${Math.min(100, p.fm * 100)}%`, height: '100%', background: p.netMultiplier > 1.5 ? 'var(--tier-high)' : p.netMultiplier > 1.1 ? 'var(--tier-moderate)' : p.netMultiplier < 0.8 ? 'var(--tier-mild)' : 'var(--text-muted)' }} />
                   </div>
                   {p.perpetrators.length > 0 && (
                     <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
@@ -337,16 +354,8 @@ function ExposureCard({ result }: { result: ExposureResult }) {
 
       {/* Nonlinear PK flag */}
       {result.nonlinearFlag && (
-        <div style={{
-          marginTop: '10px',
-          padding: '10px 12px',
-          background: 'rgba(210, 153, 34, 0.08)',
-          border: '1px solid rgba(210, 153, 34, 0.25)',
-          borderRadius: '6px',
-        }}>
-          <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--tier-moderate)', marginBottom: '4px' }}>
-            ⚠ {result.nonlinearFlag.flagTitle}
-          </div>
+        <div style={{ marginTop: '10px', padding: '10px 12px', background: 'rgba(210, 153, 34, 0.08)', border: '1px solid rgba(210, 153, 34, 0.25)', borderRadius: '6px' }}>
+          <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--tier-moderate)', marginBottom: '4px' }}>⚠ {result.nonlinearFlag.flagTitle}</div>
           <p style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.5 }}
             dangerouslySetInnerHTML={{ __html: result.nonlinearFlag.flagMessage }} />
         </div>
@@ -354,16 +363,7 @@ function ExposureCard({ result }: { result: ExposureResult }) {
 
       {/* PGx modifier */}
       {result.pgxModifier && (
-        <div style={{
-          marginTop: '10px',
-          padding: '8px 12px',
-          background: 'rgba(88, 166, 255, 0.06)',
-          border: '1px solid rgba(88, 166, 255, 0.2)',
-          borderRadius: '6px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-        }}>
+        <div style={{ marginTop: '10px', padding: '8px 12px', background: 'rgba(88, 166, 255, 0.06)', border: '1px solid rgba(88, 166, 255, 0.2)', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--accent)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>PGx</span>
           <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
             {result.pgxModifier.pathway} {result.pgxModifier.phenotype.replace(/_/g, ' ')} applied
@@ -374,22 +374,10 @@ function ExposureCard({ result }: { result: ExposureResult }) {
 
       {/* Monte Carlo */}
       {result.monteCarlo && (
-        <div style={{
-          marginTop: '10px',
-          padding: '8px 12px',
-          background: 'var(--surface-overlay)',
-          borderRadius: '6px',
-          display: 'flex',
-          gap: '16px',
-          alignItems: 'center',
-        }}>
+        <div style={{ marginTop: '10px', padding: '8px 12px', background: 'var(--surface-overlay)', borderRadius: '6px', display: 'flex', gap: '16px', alignItems: 'center' }}>
           <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Monte Carlo</span>
-          <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>
-            Mean {result.monteCarlo.meanAUCRatio}×
-          </span>
-          <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
-            P5–P95: {result.monteCarlo.p5}–{result.monteCarlo.p95}
-          </span>
+          <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>Mean {result.monteCarlo.meanAUCRatio}×</span>
+          <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>P5–P95: {result.monteCarlo.p5}–{result.monteCarlo.p95}</span>
           <span style={{ fontSize: '10px', color: result.monteCarlo.stabilityValidated ? 'var(--tier-minimal)' : 'var(--tier-high)' }}>
             {result.monteCarlo.stabilityValidated ? '✓ Stable' : '⚠ Unstable'}
           </span>
@@ -399,25 +387,12 @@ function ExposureCard({ result }: { result: ExposureResult }) {
   );
 }
 
-// ── Block 5: Exposure Shift Interpretation ───────────────────────────────────
+// ── Block 5: Exposure Shift Interpretation ────────────────────────────────────
 
 function ExposureShiftInterpretation({ tier }: { tier: SeverityTier }) {
   return (
-    <div style={{
-      marginTop: '4px',
-      padding: '12px 14px',
-      background: 'var(--surface-raised)',
-      borderRadius: '7px',
-      borderLeft: `3px solid var(--tier-${tier})`,
-    }}>
-      <div style={{
-        fontSize: '10px',
-        fontWeight: 700,
-        letterSpacing: '0.07em',
-        textTransform: 'uppercase',
-        color: 'var(--text-muted)',
-        marginBottom: '6px',
-      }}>
+    <div style={{ marginTop: '4px', padding: '12px 14px', background: 'var(--surface-raised)', borderRadius: '7px', borderLeft: `3px solid var(--tier-${tier})` }}>
+      <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '6px' }}>
         Exposure Shift Interpretation
       </div>
       <p style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
@@ -433,6 +408,18 @@ export function ExposurePanel({ results }: Props) {
   if (results.length === 0) return null;
 
   const overallTier = maxSeverity(results.map(r => r.severityTier));
+
+  // Build displayName lookup for perpetrator name resolution in DrugImpactSection
+  const displayNameById: Record<string, string> = Object.fromEntries(
+    results.map(r => [r.drugId, r.displayName])
+  );
+
+  const drugResults = mapToDrugResults(results, displayNameById);
+
+  // Stable key per result set — changes on new computation, stable during user toggles
+  const computationKey = results
+    .map(r => `${r.drugId}:${r.aucRatio.toFixed(4)}`)
+    .join('|');
 
   return (
     <CollapsibleSection
@@ -456,17 +443,23 @@ export function ExposurePanel({ results }: Props) {
           Effective dose estimates (≈) are PK-modeled comparatives. These are not therapeutic recommendations.
         </p>
 
-        {/* Block 3: Exposure Shift Comparison — shown when multiple drugs */}
+        {/* Block 3: Exposure Shift Comparison — multi-drug only */}
         {results.length > 1 && (
           <ExposureShiftComparison results={results} />
         )}
 
-        {/* Block 2 + 4: Per-drug visualization and metrics */}
+        {/* Blocks 2 + 4: Per-drug visualization and metrics */}
         {results.map(r => (
           <ExposureCard key={r.drugId} result={r} />
         ))}
 
-        {/* Block 5: Interpretation */}
+        {/* Drug-Level Exposure Impact — intelligent collapsible cards */}
+        <DrugImpactSection
+          drugs={drugResults}
+          computationKey={computationKey}
+        />
+
+        {/* Block 5: Exposure Shift Interpretation */}
         <ExposureShiftInterpretation tier={overallTier} />
       </div>
     </CollapsibleSection>
