@@ -7,6 +7,9 @@ import { ENGINE_TIER_TO_EXPOSURE_TIER, EXPOSURE_TIER_STYLES } from '../charts/ti
 import { maxSeverity } from '../../engine/pk/severity';
 import { type DrugResult } from '../../utils/computeDefaultExpansion';
 import { DrugImpactSection } from '../results/DrugImpactSection';
+import { useSettings } from '../../context/SettingsContext';
+import { classifyDisplayTier } from '../../utils/defaultSettings';
+import type { InterpretationVerbosity, TierThresholds } from '../../utils/defaultSettings';
 
 interface Props {
   results: ExposureResult[];
@@ -26,28 +29,65 @@ const MANAGEMENT_CONSIDERATION: Record<SeverityTier, string> = {
   minimal: '',
 };
 
-// ── Interpretation text by overall tier ──────────────────────────────────────
+// ── Interpretation text by verbosity × tier ───────────────────────────────────
 
-const INTERPRETATION_TEXT: Record<SeverityTier, string> = {
-  critical:
-    'Modeled exposure substantially exceeds baseline equivalence under current parameters. ' +
-    'This reflects pharmacokinetic amplification consistent with regimen structure and patient inputs. ' +
-    'Evaluate regimen strategy and dose planning in context of clinical objectives.',
-  high:
-    'Modeled exposure substantially exceeds baseline equivalence under current parameters. ' +
-    'This reflects pharmacokinetic amplification consistent with regimen structure and patient inputs. ' +
-    'Evaluate regimen strategy and dose planning in context of clinical objectives.',
-  moderate:
-    'Modeled exposure exceeds baseline equivalence under current parameters. ' +
-    'This reflects pharmacokinetic modification consistent with regimen composition. ' +
-    'Dose planning and monitoring parameters warrant evaluation in clinical context.',
-  mild:
-    'Modeled exposure reflects moderate deviation from baseline equivalence. ' +
-    'Pharmacokinetic interaction is mechanistically identified but remains within monitored range. ' +
-    'Periodic reassessment consistent with clinical objectives.',
-  minimal:
-    'Modeled exposure is consistent with near-baseline equivalence under current regimen parameters. ' +
-    'No substantial pharmacokinetic amplification identified at current modeling inputs.',
+const INTERPRETATION_TEXT: Record<InterpretationVerbosity, Record<SeverityTier, string>> = {
+  concise: {
+    critical: 'Modeled exposure substantially exceeds baseline. Evaluate regimen strategy.',
+    high:     'Modeled exposure substantially exceeds baseline. Evaluate regimen strategy.',
+    moderate: 'Modeled exposure exceeds baseline. Dose planning warrants evaluation.',
+    mild:     'Moderate exposure deviation identified. Monitor as clinically indicated.',
+    minimal:  'Near-baseline exposure. No substantial amplification identified.',
+  },
+
+  standard: {
+    critical:
+      'Modeled exposure substantially exceeds baseline equivalence under current parameters. ' +
+      'This reflects pharmacokinetic amplification consistent with regimen structure and patient inputs. ' +
+      'Evaluate regimen strategy and dose planning in context of clinical objectives.',
+    high:
+      'Modeled exposure substantially exceeds baseline equivalence under current parameters. ' +
+      'This reflects pharmacokinetic amplification consistent with regimen structure and patient inputs. ' +
+      'Evaluate regimen strategy and dose planning in context of clinical objectives.',
+    moderate:
+      'Modeled exposure exceeds baseline equivalence under current parameters. ' +
+      'This reflects pharmacokinetic modification consistent with regimen composition. ' +
+      'Dose planning and monitoring parameters warrant evaluation in clinical context.',
+    mild:
+      'Modeled exposure reflects moderate deviation from baseline equivalence. ' +
+      'Pharmacokinetic interaction is mechanistically identified but remains within monitored range. ' +
+      'Periodic reassessment consistent with clinical objectives.',
+    minimal:
+      'Modeled exposure is consistent with near-baseline equivalence under current regimen parameters. ' +
+      'No substantial pharmacokinetic amplification identified at current modeling inputs.',
+  },
+
+  detailed: {
+    critical:
+      'Modeled exposure substantially exceeds baseline equivalence under current parameters. ' +
+      'This reflects extensive pharmacokinetic amplification consistent with regimen structure and patient-specific inputs. ' +
+      'The degree of amplification suggests multi-pathway perpetration with high fractional metabolic contribution at the dominant clearance pathways. ' +
+      'Evaluate regimen strategy comprehensively; consider dose restructuring and enhanced monitoring in the context of clinical objectives and patient-specific vulnerability factors.',
+    high:
+      'Modeled exposure substantially exceeds baseline equivalence under current parameters. ' +
+      'This reflects significant pharmacokinetic amplification consistent with regimen composition and identified perpetrator interactions. ' +
+      'The observed amplification is mechanistically driven by high-impact inhibition or metabolic displacement at key clearance pathways. ' +
+      'Evaluate regimen strategy and dose planning systematically in the context of clinical objectives and monitoring capacity.',
+    moderate:
+      'Modeled exposure exceeds baseline equivalence under current parameters. ' +
+      'This reflects pharmacokinetic modification consistent with regimen composition and pathway contributions. ' +
+      'The observed amplification is mechanistically explained by inhibitory or inductive interactions at the identified pathways, with fractional metabolic contribution determining magnitude. ' +
+      'Dose planning and monitoring parameters warrant systematic evaluation in the clinical context; patient-specific factors may further modulate actual exposure.',
+    mild:
+      'Modeled exposure reflects moderate deviation from baseline equivalence under current regimen parameters. ' +
+      'A pharmacokinetic interaction has been mechanistically identified at the specified pathway level, though the magnitude remains within a range that is typically manageable through standard monitoring protocols. ' +
+      'Periodic reassessment consistent with clinical objectives and patient-specific factors is appropriate; consider trajectory if additional interacting agents are introduced.',
+    minimal:
+      'Modeled exposure is consistent with near-baseline equivalence under current regimen parameters. ' +
+      'No substantial pharmacokinetic amplification has been identified at the current modeling inputs. ' +
+      'This reflects a mechanistically low-interaction regimen at the pathway level modeled, attributable to low fractional metabolic contribution, weak perpetrator interactions, or both. ' +
+      'Clinical context should always guide individualized assessment regardless of modeled exposure level.',
+  },
 };
 
 // ── Map ExposureResult[] → DrugResult[] ──────────────────────────────────────
@@ -56,10 +96,11 @@ const MANAGEMENT_PREFIX = 'Management Consideration: ';
 
 function mapToDrugResults(
   results: ExposureResult[],
-  displayNameById: Record<string, string>
+  displayNameById: Record<string, string>,
+  tierThresholds: TierThresholds
 ): DrugResult[] {
   return results.map(r => {
-    const exposureTier = ENGINE_TIER_TO_EXPOSURE_TIER[r.severityTier];
+    const exposureTier = classifyDisplayTier((r.aucRatio - 1) * 100, tierThresholds);
     const modeledPct = Math.round(r.aucRatio * 100);
 
     // Mechanistic contributor strings from pathway breakdown
@@ -121,7 +162,7 @@ function mapToDrugResults(
 
 // ── Block 3: Exposure Shift Comparison ───────────────────────────────────────
 
-function ExposureShiftComparison({ results }: { results: ExposureResult[] }) {
+function ExposureShiftComparison({ results, tierThresholds }: { results: ExposureResult[]; tierThresholds: TierThresholds }) {
   const [animated, setAnimated] = useState(false);
 
   useEffect(() => {
@@ -157,7 +198,7 @@ function ExposureShiftComparison({ results }: { results: ExposureResult[] }) {
         {results.map(r => {
           const pct = Math.round(r.aucRatio * 100);
           const barWidth = Math.min(100, (Math.max(0, pct) / 200) * 100);
-          const exposureTier = ENGINE_TIER_TO_EXPOSURE_TIER[r.severityTier];
+          const exposureTier = classifyDisplayTier((r.aucRatio - 1) * 100, tierThresholds);
           const colors = EXPOSURE_TIER_STYLES[exposureTier];
           const isCapped = pct > 200;
 
@@ -389,14 +430,14 @@ function ExposureCard({ result }: { result: ExposureResult }) {
 
 // ── Block 5: Exposure Shift Interpretation ────────────────────────────────────
 
-function ExposureShiftInterpretation({ tier }: { tier: SeverityTier }) {
+function ExposureShiftInterpretation({ tier, verbosity }: { tier: SeverityTier; verbosity: InterpretationVerbosity }) {
   return (
     <div style={{ marginTop: '4px', padding: '12px 14px', background: 'var(--surface-raised)', borderRadius: '7px', borderLeft: `3px solid var(--tier-${tier})` }}>
       <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '6px' }}>
         Exposure Shift Interpretation
       </div>
       <p style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-        {INTERPRETATION_TEXT[tier]}
+        {INTERPRETATION_TEXT[verbosity][tier]}
       </p>
     </div>
   );
@@ -405,6 +446,8 @@ function ExposureShiftInterpretation({ tier }: { tier: SeverityTier }) {
 // ── Main Panel ────────────────────────────────────────────────────────────────
 
 export function ExposurePanel({ results }: Props) {
+  const { settings } = useSettings();
+
   if (results.length === 0) return null;
 
   const overallTier = maxSeverity(results.map(r => r.severityTier));
@@ -414,7 +457,7 @@ export function ExposurePanel({ results }: Props) {
     results.map(r => [r.drugId, r.displayName])
   );
 
-  const drugResults = mapToDrugResults(results, displayNameById);
+  const drugResults = mapToDrugResults(results, displayNameById, settings.tierThresholds);
 
   // Stable key per result set — changes on new computation, stable during user toggles
   const computationKey = results
@@ -445,7 +488,7 @@ export function ExposurePanel({ results }: Props) {
 
         {/* Block 3: Exposure Shift Comparison — multi-drug only */}
         {results.length > 1 && (
-          <ExposureShiftComparison results={results} />
+          <ExposureShiftComparison results={results} tierThresholds={settings.tierThresholds} />
         )}
 
         {/* Blocks 2 + 4: Per-drug visualization and metrics */}
@@ -457,10 +500,11 @@ export function ExposurePanel({ results }: Props) {
         <DrugImpactSection
           drugs={drugResults}
           computationKey={computationKey}
+          expansionPreference={settings.defaultCardExpansion}
         />
 
         {/* Block 5: Exposure Shift Interpretation */}
-        <ExposureShiftInterpretation tier={overallTier} />
+        <ExposureShiftInterpretation tier={overallTier} verbosity={settings.interpretationVerbosity} />
       </div>
     </CollapsibleSection>
   );

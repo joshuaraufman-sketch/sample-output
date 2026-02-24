@@ -9,8 +9,11 @@ import { STRiCPanel } from './components/analysis/STRiCPanel';
 import { QTPanel } from './components/analysis/QTPanel';
 import { ACBPanel } from './components/analysis/ACBPanel';
 import { SummaryHeader } from './components/analysis/SummaryHeader';
+import { SettingsProvider, useSettings } from './context/SettingsContext';
+import { SettingsPanel } from './components/settings/SettingsPanel';
 
-function App() {
+function AppInner() {
+  const { openPanel } = useSettings();
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -97,6 +100,36 @@ function App() {
           <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
             {DRUG_COUNT} drugs
           </span>
+
+          {/* Settings button */}
+          <button
+            onClick={openPanel}
+            aria-label="Open settings"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '5px 10px',
+              background: 'var(--surface-overlay)',
+              border: '1px solid var(--border-default)',
+              borderRadius: '6px',
+              color: 'var(--text-muted)',
+              fontSize: '11px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              transition: 'border-color 0.15s, color 0.15s',
+            }}
+            onMouseEnter={e => {
+              (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border-strong)';
+              (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-secondary)';
+            }}
+            onMouseLeave={e => {
+              (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border-default)';
+              (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-muted)';
+            }}
+          >
+            ⚙ Settings
+          </button>
         </div>
       </header>
 
@@ -184,7 +217,18 @@ function App() {
           )}
         </main>
       </div>
+
+      {/* Settings slide-over panel */}
+      <SettingsPanel />
     </div>
+  );
+}
+
+function App() {
+  return (
+    <SettingsProvider>
+      <AppInner />
+    </SettingsProvider>
   );
 }
 

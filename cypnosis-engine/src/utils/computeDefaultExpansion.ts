@@ -15,6 +15,7 @@
  */
 
 import type { ExposureTier } from '../components/charts/tierStyles';
+import type { DefaultCardExpansion } from './defaultSettings';
 
 // ── Shared type used by DrugImpactCard and DrugImpactSection ────────────────
 
@@ -85,4 +86,46 @@ export function computeDefaultExpansion(drugs: DrugResult[]): Set<string> {
   }
 
   return new Set(expanded);
+}
+
+// ── Settings-driven expansion preference ─────────────────────────────────────
+
+/**
+ * Compute expanded IDs according to a user-selected expansion preference,
+ * bypassing the intelligent tier-based default logic.
+ *
+ * Called by DrugImpactSection when settings.defaultCardExpansion is set.
+ */
+export function applyExpansionPreference(
+  drugs: DrugResult[],
+  preference: DefaultCardExpansion
+): Set<string> {
+  const expandable = drugs.filter(d => d.shiftTier !== 'none');
+
+  switch (preference) {
+    case 'collapseAll':
+      return new Set<string>();
+
+    case 'severeOnly':
+      return new Set(
+        expandable
+          .filter(d => d.shiftTier === 'severe')
+          .map(d => d.id)
+      );
+
+    case 'severeAndModerate':
+      return new Set(
+        expandable
+          .filter(d => d.shiftTier === 'severe' || d.shiftTier === 'moderate')
+          .map(d => d.id)
+      );
+
+    case 'topThree':
+      return new Set(
+        [...expandable]
+          .sort((a, b) => b.modeledExposurePercent - a.modeledExposurePercent)
+          .slice(0, 3)
+          .map(d => d.id)
+      );
+  }
 }

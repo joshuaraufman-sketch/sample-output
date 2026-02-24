@@ -19,8 +19,13 @@
  */
 
 import { useState, useRef, useEffect } from 'react';
-import { type DrugResult, computeDefaultExpansion } from '../../utils/computeDefaultExpansion';
+import {
+  type DrugResult,
+  computeDefaultExpansion,
+  applyExpansionPreference,
+} from '../../utils/computeDefaultExpansion';
 import { DrugImpactCard } from './DrugImpactCard';
+import type { DefaultCardExpansion } from '../../utils/defaultSettings';
 
 interface Props {
   drugs: DrugResult[];
@@ -30,11 +35,26 @@ interface Props {
    * user toggle state is reset to the deterministic default.
    */
   computationKey: string;
+  /**
+   * User-configured expansion preference from Settings.
+   * When provided, overrides the intelligent tier-based default logic.
+   * Still only applied on new computationKey — user manual toggles are preserved.
+   */
+  expansionPreference?: DefaultCardExpansion;
 }
 
-export function DrugImpactSection({ drugs, computationKey }: Props) {
+/** Compute the initial/reset expansion set, respecting user preference. */
+function computeExpansion(drugs: DrugResult[], preference?: DefaultCardExpansion): Set<string> {
+  // 'severeAndModerate' is the semantic equivalent of the default intelligent logic
+  if (!preference || preference === 'severeAndModerate') {
+    return computeDefaultExpansion(drugs);
+  }
+  return applyExpansionPreference(drugs, preference);
+}
+
+export function DrugImpactSection({ drugs, computationKey, expansionPreference }: Props) {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(
-    () => computeDefaultExpansion(drugs)
+    () => computeExpansion(drugs, expansionPreference)
   );
   const [noneGroupOpen, setNoneGroupOpen] = useState(false);
 
@@ -44,10 +64,10 @@ export function DrugImpactSection({ drugs, computationKey }: Props) {
   useEffect(() => {
     if (computationKey !== prevKeyRef.current) {
       prevKeyRef.current = computationKey;
-      setExpandedIds(computeDefaultExpansion(drugs));
+      setExpandedIds(computeExpansion(drugs, expansionPreference));
       setNoneGroupOpen(false);
     }
-  }, [computationKey, drugs]);
+  }, [computationKey, drugs, expansionPreference]);
 
   const noneGroup = drugs.filter(d => d.shiftTier === 'none');
   const mainDrugs = drugs.filter(d => d.shiftTier !== 'none');
