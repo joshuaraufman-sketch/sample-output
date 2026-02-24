@@ -1,60 +1,13 @@
 import type { ExposureResult } from '../../engine/types';
 import { SeverityBadge } from '../shared/SeverityBadge';
 import { CollapsibleSection } from '../shared/CollapsibleSection';
+import { ExposureBar } from '../charts/ExposureBar';
+import { ENGINE_TIER_TO_EXPOSURE_TIER } from '../charts/tierStyles';
 
 interface Props {
   results: ExposureResult[];
 }
 
-function AUCBar({ ratio }: { ratio: number }) {
-  // Visual bar showing AUC ratio
-  // Baseline = 1.0 → positioned at center
-  // Max display: 5× (extends right) or 0.2× (extends left)
-  const clampedRatio = Math.max(0.1, Math.min(5.0, ratio));
-  const centerPct = 50;
-  const rangePct = 50;
-
-  let barLeft: number;
-  let barWidth: number;
-  let barColor: string;
-
-  if (clampedRatio >= 1.0) {
-    barLeft = centerPct;
-    barWidth = Math.min(rangePct, ((clampedRatio - 1) / 4) * rangePct);
-    barColor = ratio >= 4 ? 'var(--tier-critical)' : ratio >= 2 ? 'var(--tier-high)' : ratio >= 1.5 ? 'var(--tier-moderate)' : 'var(--tier-mild)';
-  } else {
-    const w = Math.min(rangePct, ((1 - clampedRatio) / 0.9) * rangePct);
-    barLeft = centerPct - w;
-    barWidth = w;
-    barColor = ratio < 0.25 ? 'var(--tier-critical)' : ratio < 0.5 ? 'var(--tier-high)' : 'var(--tier-moderate)';
-  }
-
-  return (
-    <div style={{ position: 'relative', height: '4px', background: 'var(--surface-overlay)', borderRadius: '2px', margin: '8px 0' }}>
-      {/* Baseline marker */}
-      <div style={{
-        position: 'absolute',
-        left: '50%',
-        top: '-3px',
-        bottom: '-3px',
-        width: '1px',
-        background: 'var(--border-strong)',
-      }} />
-      {/* Bar */}
-      {barWidth > 0 && (
-        <div style={{
-          position: 'absolute',
-          left: `${barLeft}%`,
-          width: `${barWidth}%`,
-          height: '100%',
-          background: barColor,
-          borderRadius: '2px',
-          opacity: 0.85,
-        }} />
-      )}
-    </div>
-  );
-}
 
 function ExposureCard({ result }: { result: ExposureResult }) {
   const changePct = result.exposureChangePct;
@@ -136,13 +89,12 @@ function ExposureCard({ result }: { result: ExposureResult }) {
         </div>
       </div>
 
-      {/* AUC Bar */}
-      <AUCBar ratio={result.aucRatio} />
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '9px', color: 'var(--text-muted)', marginTop: '2px' }}>
-        <span>0.1×</span>
-        <span>Baseline (1.0×)</span>
-        <span>5×</span>
-      </div>
+      {/* Exposure Bar — replaces the old AUCBar */}
+      <ExposureBar
+        baseline={100}
+        modeled={Math.round(result.aucRatio * 100)}
+        tier={ENGINE_TIER_TO_EXPOSURE_TIER[result.severityTier]}
+      />
 
       {/* Mechanism Summary */}
       <div style={{
