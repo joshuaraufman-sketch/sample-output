@@ -9,6 +9,7 @@ import type { DrugCard } from '../schema';
 import { ANTIDEPRESSANTS } from './antidepressants';
 import { ANTIPSYCHOTICS } from './antipsychotics';
 import { MISC_DRUGS } from './misc';
+import { PRIMARY_CARE_DRUGS } from './primarycare';
 
 // ─── Master Registry ──────────────────────────────────────────────────────────
 
@@ -16,13 +17,12 @@ export const DRUG_REGISTRY: Record<string, DrugCard> = {
   ...ANTIDEPRESSANTS,
   ...ANTIPSYCHOTICS,
   ...MISC_DRUGS,
+  ...PRIMARY_CARE_DRUGS,
 };
 
 // ─── Alias Map ────────────────────────────────────────────────────────────────
 
 const ALIAS_MAP: Record<string, string> = {};
-
-import { PRIMARY_CARE_DRUGS } from './primarycare';
 
 for (const [id, drug] of Object.entries(DRUG_REGISTRY)) {
   for (const alias of drug.aliases) {
@@ -60,16 +60,12 @@ export function searchDrugs(query: string, limit = 10): DrugCard[] {
   for (const drug of Object.values(DRUG_REGISTRY)) {
     let score = 0;
 
-    // Exact match on ID or display name
     if (drug.id.toLowerCase() === normalized) { score = 100; }
     else if (drug.displayName.toLowerCase() === normalized) { score = 95; }
-    // Starts with
     else if (drug.displayName.toLowerCase().startsWith(normalized)) { score = 80; }
     else if (drug.id.toLowerCase().startsWith(normalized)) { score = 75; }
-    // Contains
     else if (drug.displayName.toLowerCase().includes(normalized)) { score = 60; }
     else if (drug.id.toLowerCase().includes(normalized)) { score = 55; }
-    // Alias match
     else {
       for (const alias of drug.aliases) {
         if (alias.toLowerCase().includes(normalized)) {
@@ -88,36 +84,4 @@ export function searchDrugs(query: string, limit = 10): DrugCard[] {
     .map(r => r.drug);
 }
 
-/**
- * Get all drug IDs sorted alphabetically by display name.
- */
-export function getAllDrugIds(): string[] {
-  return Object.values(DRUG_REGISTRY)
-    .sort((a, b) => a.displayName.localeCompare(b.displayName))
-    .map(d => d.id);
-}
-
-/**
- * Get all drugs in a class.
- */
-export function getDrugsByClass(drugClass: string): DrugCard[] {
-  return Object.values(DRUG_REGISTRY).filter(d =>
-    d.drugClass.toLowerCase().includes(drugClass.toLowerCase())
-  );
-}
-
 export const DRUG_COUNT = Object.keys(DRUG_REGISTRY).length;
-import { PRIMARY_CARE_DRUGS } from './primarycare';
-
-import type { DrugCard } from '../schema';
-import { ANTIDEPRESSANTS } from './antidepressants';
-import { ANTIPSYCHOTICS } from './antipsychotics';
-import { MISC_DRUGS } from './misc';
-import { PRIMARY_CARE_DRUGS } from './primarycare';
-
-export const DRUG_REGISTRY: Record<string, DrugCard> = {
-  ...ANTIDEPRESSANTS,
-  ...ANTIPSYCHOTICS,
-  ...MISC_DRUGS,
-  ...PRIMARY_CARE_DRUGS,
-};
