@@ -22,6 +22,8 @@ export const DRUG_REGISTRY: Record<string, DrugCard> = {
 
 const ALIAS_MAP: Record<string, string> = {};
 
+import { PRIMARY_CARE_DRUGS } from './primarycare';
+
 for (const [id, drug] of Object.entries(DRUG_REGISTRY)) {
   for (const alias of drug.aliases) {
     ALIAS_MAP[alias.toLowerCase()] = id;
@@ -105,3 +107,17 @@ export function getDrugsByClass(drugClass: string): DrugCard[] {
 }
 
 export const DRUG_COUNT = Object.keys(DRUG_REGISTRY).length;
+import { PRIMARY_CARE_DRUGS } from './primarycare';
+
+import type { DrugCard } from '../schema';
+import { ANTIDEPRESSANTS } from './antidepressants';
+import { ANTIPSYCHOTICS } from './antipsychotics';
+import { MISC_DRUGS } from './misc';
+import { PRIMARY_CARE_DRUGS } from './primarycare';
+
+export const DRUG_REGISTRY: Record<string, DrugCard> = {
+  ...ANTIDEPRESSANTS,
+  ...ANTIPSYCHOTICS,
+  ...MISC_DRUGS,
+  ...PRIMARY_CARE_DRUGS,
+};
