@@ -104,7 +104,16 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
       {/* Drug Rows */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
         {rows.map((row, index) => (
-          <div key={row.id} style={{ position: 'relative' }}>
+          <div
+            key={row.id}
+            style={{
+              background: 'rgba(15, 23, 42, 0.40)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: '8px',
+              padding: '10px 12px',
+              position: 'relative',
+            }}
+          >
             <div style={{
               display: 'grid',
               gridTemplateColumns: '22px 1fr 110px 72px auto',
@@ -382,7 +391,7 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
         disabled={validRows.length < 1 || isLoading}
         style={{
           width: '100%',
-          padding: '12px',
+          padding: '10px 12px',
           background: validRows.length >= 1 ? 'var(--accent-dim)' : 'var(--surface-overlay)',
           border: `1px solid ${validRows.length >= 1 ? 'var(--accent)' : 'var(--border-default)'}`,
           borderRadius: '8px',
@@ -392,6 +401,10 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
           fontWeight: 600,
           letterSpacing: '0.03em',
           transition: 'all 0.15s',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '2px',
         }}
         onMouseEnter={e => {
           if (validRows.length >= 1 && !isLoading) {
@@ -402,7 +415,13 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
           (e.currentTarget).style.background = validRows.length >= 1 ? 'var(--accent-dim)' : 'var(--surface-overlay)';
         }}
       >
-        {isLoading ? 'Modeling...' : `Run Analysis · ${validRows.length} Drug${validRows.length !== 1 ? 's' : ''}`}
+        <span>{isLoading ? 'Modeling…' : 'Run Analysis'}</span>
+        {!isLoading && validRows.length >= 1 && (
+          <span style={{ fontSize: '10px', fontWeight: 500, opacity: 0.75, letterSpacing: '0.01em' }}>
+            {validRows.length} Drug{validRows.length !== 1 ? 's' : ''}
+            {smoking ? ' · Smoking Modifier Active' : ''}
+          </span>
+        )}
       </button>
 
       {/* Drug count note */}

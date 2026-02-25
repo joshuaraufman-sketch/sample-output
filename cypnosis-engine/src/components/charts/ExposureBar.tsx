@@ -10,6 +10,10 @@
  *   Values above 200% are visually capped but the true numeric value
  *   is still displayed and flagged with an asterisk.
  *
+ * Baseline marker:
+ *   A thin vertical line at the 100%-equivalent position (50% of the visual
+ *   track) on both rows gives an instant visual reference against baseline.
+ *
  * Animation:
  *   The modeled bar animates width 0 → target once on mount (500ms ease-out).
  *   The baseline bar is static (no animation needed for a fixed reference).
@@ -95,8 +99,8 @@ export function ExposureBar({
           label="Baseline"
           ariaLabel={`Baseline exposure: ${baseline}%`}
           barWidth={baselineBarWidth}
-          barColor="#64748b"              /* slate-500 — always neutral */
-          animated={false}               /* reference bar; no animation */
+          barColor="#64748b"
+          animated={false}
           isSevere={false}
           displayValue={`${baseline}%`}
           valueColor="var(--text-secondary)"
@@ -117,19 +121,22 @@ export function ExposureBar({
         />
       </div>
 
-      {/* ── Scale label ───────────────────────────────────────────────── */}
+      {/* ── Scale endpoints; "Scale" text moved to ⓘ hover tooltip ─── */}
       <div
         style={{
           display: 'flex',
           justifyContent: 'space-between',
           marginTop: '6px',
-          paddingLeft: '72px',          /* align with bar start */
-          paddingRight: '52px',         /* align with bar end */
+          paddingLeft: '72px',
+          paddingRight: '52px',
         }}
       >
         <span style={{ fontSize: '9px', color: 'var(--text-muted)' }}>0%</span>
-        <span style={{ fontSize: '9px', color: 'var(--text-muted)' }}>
-          Scale: 0 – 200%
+        <span
+          title="Visualization scale: 0–200%. Bars with values exceeding 200% are capped at the visual boundary; the true numeric value is shown in the label."
+          style={{ fontSize: '9px', color: 'var(--text-muted)', cursor: 'help' }}
+        >
+          ⓘ
         </span>
         <span style={{ fontSize: '9px', color: 'var(--text-muted)' }}>200%</span>
       </div>
@@ -156,7 +163,7 @@ export function ExposureBar({
 interface BarRowProps {
   label: string;
   ariaLabel: string;
-  barWidth: number;                      /* 0–100 as % of track */
+  barWidth: number;
   barColor: string;
   stripeOverlay?: React.CSSProperties;
   animated: boolean;
@@ -178,13 +185,7 @@ function BarRow({
   valueBold = false,
 }: BarRowProps) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-      }}
-    >
+    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
       {/* Label */}
       <span
         style={{
@@ -199,43 +200,57 @@ function BarRow({
         {label}
       </span>
 
-      {/* Track */}
+      {/* Track wrapper — position:relative so baseline marker overlaps both rows */}
       <div
-        style={{
-          flex: 1,
-          height: '10px',
-          background: 'var(--surface-overlay)',
-          borderRadius: '5px',
-          overflow: 'hidden',
-        }}
         role="img"
         aria-label={ariaLabel}
+        style={{ flex: 1, position: 'relative' }}
       >
-        {/* Fill */}
+        {/* Actual track with overflow:hidden for rounded-corner fill */}
         <div
           style={{
-            width: animated ? `${barWidth}%` : '0%',
-            height: '100%',
-            background: barColor,
+            height: '10px',
+            background: 'var(--surface-overlay)',
             borderRadius: '5px',
-            transition: animated ? 'width 500ms ease-out' : 'none',
-            position: 'relative',
             overflow: 'hidden',
           }}
         >
-          {/* Stripe overlay (severe only) */}
-          {stripeOverlay && (
-            <div
-              aria-hidden="true"
-              style={{
-                position: 'absolute',
-                inset: 0,
-                borderRadius: '5px',
-                ...stripeOverlay,
-              }}
-            />
-          )}
+          {/* Fill */}
+          <div
+            style={{
+              width: animated ? `${barWidth}%` : '0%',
+              height: '100%',
+              background: barColor,
+              borderRadius: '5px',
+              transition: animated ? 'width 500ms ease-out' : 'none',
+              position: 'relative',
+              overflow: 'hidden',
+            }}
+          >
+            {stripeOverlay && (
+              <div
+                aria-hidden="true"
+                style={{ position: 'absolute', inset: 0, borderRadius: '5px', ...stripeOverlay }}
+              />
+            )}
+          </div>
         </div>
+
+        {/* Baseline marker at 50% of track (= 100% on 0–200% scale) */}
+        <div
+          aria-hidden="true"
+          title="Baseline (100% — unadjusted reference)"
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: '-3px',
+            bottom: '-3px',
+            width: '1px',
+            background: 'rgba(148, 163, 184, 0.40)',
+            pointerEvents: 'none',
+            zIndex: 1,
+          }}
+        />
       </div>
 
       {/* Numeric value */}

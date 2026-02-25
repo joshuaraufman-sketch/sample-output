@@ -3,7 +3,7 @@
  *
  * A collapsible card representing one drug's modeled exposure shift.
  *
- * Collapsed: single-row summary (drug name, tier badge, modeled %).
+ * Collapsed: single-row summary (drug name, Medication Exposure Tier badge, modeled %).
  * Expanded:  header metrics, two-column body (Exposure Summary |
  *            Mechanistic Contributors), footer Management Consideration.
  *
@@ -11,6 +11,8 @@
  *   - Neutral surface background — no full-card tier tinting
  *   - 2px left border in tier color for visual hierarchy
  *   - Tier color used only for the numeric exposure value and tier badge
+ *   - Exposure % is the dominant metric; AUC ratio shown as secondary microtext
+ *   - Effective dose elevated to "Exposure-Equivalent Dose" with tooltip
  *   - Chevron rotates on expand (200ms transition)
  *   - ARIA attributes for screen reader accessibility
  *   - Numeric values always displayed as text (not color-only)
@@ -31,6 +33,9 @@ export function DrugImpactCard({ drug, isExpanded, onToggle }: Props) {
     drug.shiftTier.charAt(0).toUpperCase() + drug.shiftTier.slice(1);
   const pct = drug.modeledExposurePercent;
   const delta = pct - 100;
+  // AUC ratio derived from modeled exposure percent
+  const aucRatio = (pct / 100).toFixed(2);
+
   const direction =
     delta > 0
       ? `↑ Exposure increase — inhibition-dominant (+${delta}%)`
@@ -51,7 +56,7 @@ export function DrugImpactCard({ drug, isExpanded, onToggle }: Props) {
       <button
         onClick={onToggle}
         aria-expanded={isExpanded}
-        aria-label={`${drug.name} — ${tierLabel} Exposure Shift, ${pct}% of baseline. ${isExpanded ? 'Collapse' : 'Expand'} details.`}
+        aria-label={`${drug.name} — ${tierLabel} Medication Exposure Tier, ${pct}% of baseline. ${isExpanded ? 'Collapse' : 'Expand'} details.`}
         style={{
           width: '100%',
           display: 'flex',
@@ -74,7 +79,7 @@ export function DrugImpactCard({ drug, isExpanded, onToggle }: Props) {
           (e.currentTarget as HTMLButtonElement).style.background = 'none';
         }}
       >
-        {/* Left: chevron + name + tier badge */}
+        {/* Left: chevron + name + Medication Exposure Tier badge */}
         <div
           style={{
             display: 'flex',
@@ -112,9 +117,9 @@ export function DrugImpactCard({ drug, isExpanded, onToggle }: Props) {
             {drug.name}
           </span>
 
-          {/* Tier badge: ■ + label */}
+          {/* Medication Exposure Tier badge */}
           <span
-            aria-label={`${tierLabel} Exposure Shift tier`}
+            aria-label={`${tierLabel} Medication Exposure Tier`}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -133,7 +138,7 @@ export function DrugImpactCard({ drug, isExpanded, onToggle }: Props) {
             }}
           >
             <span aria-hidden="true">■</span>
-            {tierLabel} Exposure Shift
+            {tierLabel} · Med. Exposure Tier
           </span>
         </div>
 
@@ -166,7 +171,7 @@ export function DrugImpactCard({ drug, isExpanded, onToggle }: Props) {
               flexWrap: 'wrap',
             }}
           >
-            {/* Modeled Exposure */}
+            {/* Modeled Exposure — dominant metric */}
             <div>
               <div
                 style={{
@@ -180,9 +185,10 @@ export function DrugImpactCard({ drug, isExpanded, onToggle }: Props) {
               >
                 Modeled Exposure
               </div>
+              {/* Primary: large % */}
               <div
                 style={{
-                  fontSize: '32px',
+                  fontSize: '36px',
                   fontWeight: 800,
                   fontFamily: 'var(--font-mono)',
                   color: colors.text,
@@ -201,9 +207,21 @@ export function DrugImpactCard({ drug, isExpanded, onToggle }: Props) {
               >
                 of baseline
               </div>
+              {/* Secondary: AUC ratio microtext */}
+              <div
+                style={{
+                  fontSize: '10px',
+                  color: 'var(--text-muted)',
+                  marginTop: '4px',
+                  fontFamily: 'var(--font-mono)',
+                }}
+                title="AUC ratio: modeled area under the concentration-time curve relative to unadjusted baseline (1.00× = no change)"
+              >
+                AUC ratio {aucRatio}×
+              </div>
             </div>
 
-            {/* Effective Dose Equivalent (if available) */}
+            {/* Exposure-Equivalent Dose (elevated) */}
             {drug.effectiveDoseEquivalent !== undefined && (
               <div style={{ textAlign: 'right' }}>
                 <div
@@ -215,16 +233,17 @@ export function DrugImpactCard({ drug, isExpanded, onToggle }: Props) {
                     color: 'var(--text-muted)',
                     marginBottom: '3px',
                   }}
+                  title="Exposure-equivalent dose: the baseline dose that would produce equivalent systemic exposure to the entered dose under current interactions. Modeled estimate — not a prescribing recommendation."
                 >
-                  Effective Dose Equivalent
+                  Exposure-Equivalent Dose
                 </div>
                 <div
                   style={{
-                    fontSize: '22px',
+                    fontSize: '28px',
                     fontWeight: 700,
                     fontFamily: 'var(--font-mono)',
                     color: 'var(--text-primary)',
-                    letterSpacing: '-0.02em',
+                    letterSpacing: '-0.03em',
                     lineHeight: 1,
                   }}
                 >
@@ -266,16 +285,9 @@ export function DrugImpactCard({ drug, isExpanded, onToggle }: Props) {
                 Exposure Summary
               </div>
 
-              {/* Prescribed Dose */}
               {drug.prescribedDose !== undefined && (
                 <div style={{ marginBottom: '10px' }}>
-                  <div
-                    style={{
-                      fontSize: '10px',
-                      color: 'var(--text-muted)',
-                      marginBottom: '2px',
-                    }}
-                  >
+                  <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginBottom: '2px' }}>
                     Prescribed Dose
                   </div>
                   <div
@@ -291,15 +303,8 @@ export function DrugImpactCard({ drug, isExpanded, onToggle }: Props) {
                 </div>
               )}
 
-              {/* Modeled amplification */}
               <div style={{ marginBottom: '10px' }}>
-                <div
-                  style={{
-                    fontSize: '10px',
-                    color: 'var(--text-muted)',
-                    marginBottom: '2px',
-                  }}
-                >
+                <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginBottom: '2px' }}>
                   Modeled amplification
                 </div>
                 <div
@@ -314,24 +319,11 @@ export function DrugImpactCard({ drug, isExpanded, onToggle }: Props) {
                 </div>
               </div>
 
-              {/* Direction */}
               <div>
-                <div
-                  style={{
-                    fontSize: '10px',
-                    color: 'var(--text-muted)',
-                    marginBottom: '2px',
-                  }}
-                >
+                <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginBottom: '2px' }}>
                   Direction
                 </div>
-                <div
-                  style={{
-                    fontSize: '11px',
-                    color: 'var(--text-secondary)',
-                    lineHeight: 1.5,
-                  }}
-                >
+                <div style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                   {direction}
                 </div>
               </div>
@@ -372,10 +364,7 @@ export function DrugImpactCard({ drug, isExpanded, onToggle }: Props) {
                       lineHeight: 1.45,
                     }}
                   >
-                    <span
-                      aria-hidden="true"
-                      style={{ color: 'var(--text-muted)', flexShrink: 0 }}
-                    >
+                    <span aria-hidden="true" style={{ color: 'var(--text-muted)', flexShrink: 0 }}>
                       ·
                     </span>
                     {c}
@@ -383,24 +372,12 @@ export function DrugImpactCard({ drug, isExpanded, onToggle }: Props) {
                 ))}
               </ul>
 
-              {/* Affected by — microtext, neutral */}
               {drug.affectedBy && drug.affectedBy.length > 0 && (
                 <div>
-                  <div
-                    style={{
-                      fontSize: '10px',
-                      color: 'var(--text-muted)',
-                      marginBottom: '2px',
-                    }}
-                  >
+                  <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginBottom: '2px' }}>
                     Affected by:
                   </div>
-                  <div
-                    style={{
-                      fontSize: '11px',
-                      color: 'var(--text-secondary)',
-                    }}
-                  >
+                  <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
                     {drug.affectedBy.join(', ')}
                   </div>
                 </div>
@@ -411,12 +388,7 @@ export function DrugImpactCard({ drug, isExpanded, onToggle }: Props) {
           {/* Footer: Management Consideration */}
           {drug.managementConsideration && (
             <>
-              <div
-                style={{
-                  borderTop: '1px solid var(--border-subtle)',
-                  marginBottom: '12px',
-                }}
-              />
+              <div style={{ borderTop: '1px solid var(--border-subtle)', marginBottom: '12px' }} />
               <div>
                 <div
                   style={{
@@ -430,13 +402,7 @@ export function DrugImpactCard({ drug, isExpanded, onToggle }: Props) {
                 >
                   Management Consideration
                 </div>
-                <p
-                  style={{
-                    fontSize: '11px',
-                    color: 'var(--text-secondary)',
-                    lineHeight: 1.6,
-                  }}
-                >
+                <p style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                   {drug.managementConsideration}
                 </p>
               </div>

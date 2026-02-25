@@ -1,10 +1,25 @@
 import type { AnalysisResult } from '../../engine/types';
 import { SeverityBadge } from '../shared/SeverityBadge';
 import { maxSeverity } from '../../engine/pk/severity';
+import { ExposureHeader } from '../results/ExposureHeader';
 
 interface Props {
   result: AnalysisResult;
 }
+
+// Tooltip descriptions for burden metric badges
+const BURDEN_TOOLTIPS: Record<string, string> = {
+  'Exposure Shift':
+    'Medication-level PK exposure shift: highest AUC ratio across all modeled drugs relative to unadjusted baseline.',
+  'Complexity':
+    'Regimen interaction complexity index (0–100): pathway overlap, stacking depth, and polypharmacy burden.',
+  'STRiC':
+    'Serotonin Toxicity Risk in Context: composite score from SERT inhibition, MAOI leverage, 5-HT2A burden, and synaptic release.',
+  'QT Potential':
+    'QT prolongation potential: regimen-level risk from known/probable/conditional QT-risk drugs and patient modifiers.',
+  'ACB Load':
+    'Anticholinergic Cognitive Burden: cumulative muscarinic load with central and peripheral anticholinergic effects.',
+};
 
 export function SummaryHeader({ result }: Props) {
   const overallTier = maxSeverity([
@@ -19,159 +34,114 @@ export function SummaryHeader({ result }: Props) {
     .map(d => result.exposure.find(e => e.drugId === d.drugId)?.displayName ?? d.drugId)
     .join(' · ');
 
-  // Maximum modeled exposure across all drugs (AUC ratio × 100)
-  const maxModeledPct = result.exposure.length > 0
-    ? Math.max(...result.exposure.map(e => Math.round(e.aucRatio * 100)))
-    : 100;
-
-  const tierLabelCapitalized =
-    overallTier.charAt(0).toUpperCase() + overallTier.slice(1);
+  const maxModeledPct =
+    result.exposure.length > 0
+      ? Math.max(...result.exposure.map(e => Math.round(e.aucRatio * 100)))
+      : 100;
 
   return (
-    <div style={{
-      background: 'var(--surface-raised)',
-      borderBottom: '1px solid var(--border-default)',
-      padding: '20px 24px',
-    }}>
-      {/* ── Block 1: Primary Exposure Shift Summary ──────────────────────── */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: '1fr auto 1fr',
-        gap: '24px',
-        alignItems: 'flex-start',
-        marginBottom: '16px',
-      }}>
-        {/* Left — Primary Exposure Shift Tier */}
-        <div>
-          <div style={{
-            fontSize: '10px',
+    <div
+      style={{
+        background: 'var(--surface-raised)',
+        borderBottom: '1px solid var(--border-default)',
+        padding: '20px 24px',
+      }}
+    >
+      {/* ── Unified Exposure Header ───────────────────────────────────────── */}
+      <ExposureHeader
+        overallTier={overallTier}
+        maxModeledPct={maxModeledPct}
+        drugCount={result.drugs.length}
+        drugNames={drugNames}
+      />
+
+      {/* ── Modeled Burden Metrics ────────────────────────────────────────── */}
+      <div style={{ marginTop: '16px' }}>
+        <div
+          style={{
+            fontSize: '9px',
             fontWeight: 700,
-            letterSpacing: '0.07em',
+            letterSpacing: '0.08em',
             textTransform: 'uppercase',
             color: 'var(--text-muted)',
-            marginBottom: '6px',
-          }}>
-            Primary Exposure Shift Tier
-          </div>
-          <div style={{ marginBottom: '6px' }}>
-            <SeverityBadge tier={overallTier} size="lg" />
-          </div>
-          <div style={{
-            fontSize: '11px',
-            fontWeight: 700,
-            letterSpacing: '0.06em',
-            textTransform: 'uppercase',
-            color: `var(--tier-${overallTier})`,
-          }}>
-            {tierLabelCapitalized} Exposure Shift
-          </div>
+            marginBottom: '7px',
+            opacity: 0.75,
+          }}
+        >
+          Modeled Burden Metrics
         </div>
-
-        {/* Center — Maximum Modeled Exposure (largest numeric element) */}
-        <div style={{ textAlign: 'center', minWidth: '120px' }}>
-          <div style={{
-            fontSize: '10px',
-            fontWeight: 700,
-            letterSpacing: '0.07em',
-            textTransform: 'uppercase',
-            color: 'var(--text-muted)',
-            marginBottom: '6px',
-          }}>
-            Maximum Modeled Exposure
-          </div>
-          <div style={{
-            fontSize: '40px',
-            fontWeight: 800,
-            fontFamily: 'var(--font-mono)',
-            color: `var(--tier-${overallTier})`,
-            letterSpacing: '-0.04em',
-            lineHeight: 1,
-          }}>
-            {maxModeledPct}%
-          </div>
-          <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            of baseline
-          </div>
+        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+          {[
+            {
+              label: 'Exposure Shift',
+              tier: maxSeverity(result.exposure.map(e => e.severityTier)),
+            },
+            { label: 'Complexity',   tier: result.complexity.overallTier },
+            { label: 'STRiC',        tier: result.stric.severityTier },
+            { label: 'QT Potential', tier: result.qt.regimenQTPotential },
+            { label: 'ACB Load',     tier: result.acb.severityTier },
+          ].map(item => (
+            <div
+              key={item.label}
+              title={BURDEN_TOOLTIPS[item.label]}
+              style={{
+                padding: '4px 9px',
+                background: 'var(--surface-card)',
+                border: '1px solid var(--border-subtle)',
+                borderRadius: '5px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                cursor: 'default',
+              }}
+            >
+              <span
+                style={{
+                  fontSize: '9px',
+                  color: 'var(--text-muted)',
+                  fontWeight: 600,
+                  letterSpacing: '0.03em',
+                }}
+              >
+                {item.label}
+              </span>
+              <SeverityBadge tier={item.tier} size="sm" showDot={false} />
+            </div>
+          ))}
         </div>
-
-        {/* Right — Drugs Modeled + regimen list */}
-        <div style={{ textAlign: 'right' }}>
-          <div style={{
-            fontSize: '10px',
-            fontWeight: 700,
-            letterSpacing: '0.07em',
-            textTransform: 'uppercase',
-            color: 'var(--text-muted)',
-            marginBottom: '6px',
-          }}>
-            Drugs Modeled
-          </div>
-          <div style={{
-            fontSize: '28px',
-            fontWeight: 700,
-            fontFamily: 'var(--font-mono)',
-            color: 'var(--text-primary)',
-            letterSpacing: '-0.03em',
-            lineHeight: 1,
-            marginBottom: '6px',
-          }}>
-            {result.drugs.length}
-          </div>
-          <div style={{
-            fontSize: '12px',
-            fontWeight: 600,
-            color: 'var(--text-secondary)',
-            lineHeight: 1.3,
-          }}>
-            {drugNames}
-          </div>
-        </div>
-      </div>
-
-      {/* ── Sub-model tier summary ────────────────────────────────────────── */}
-      <div style={{
-        display: 'flex',
-        gap: '8px',
-        flexWrap: 'wrap',
-        paddingTop: '12px',
-        borderTop: '1px solid var(--border-subtle)',
-      }}>
-        {[
-          { label: 'Exposure Shift', tier: maxSeverity(result.exposure.map(e => e.severityTier)) },
-          { label: 'Complexity', tier: result.complexity.overallTier },
-          { label: 'STRiC', tier: result.stric.severityTier },
-          { label: 'QT Potential', tier: result.qt.regimenQTPotential },
-          { label: 'ACB Load', tier: result.acb.severityTier },
-        ].map(item => (
-          <div key={item.label} style={{
-            padding: '5px 10px',
-            background: 'var(--surface-card)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: '6px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}>
-            <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 600 }}>{item.label}</span>
-            <SeverityBadge tier={item.tier} size="sm" showDot={false} />
-          </div>
-        ))}
       </div>
 
       {/* ── Guardrail errors ─────────────────────────────────────────────── */}
       {result.guardrailErrors.length > 0 && (
-        <div style={{
-          marginTop: '12px',
-          padding: '8px 12px',
-          background: 'rgba(248, 81, 73, 0.08)',
-          border: '1px solid rgba(248, 81, 73, 0.3)',
-          borderRadius: '6px',
-        }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--tier-high)', marginBottom: '4px' }}>
+        <div
+          style={{
+            marginTop: '12px',
+            padding: '8px 12px',
+            background: 'rgba(248, 81, 73, 0.08)',
+            border: '1px solid rgba(248, 81, 73, 0.3)',
+            borderRadius: '6px',
+          }}
+        >
+          <div
+            style={{
+              fontSize: '11px',
+              fontWeight: 700,
+              color: 'var(--tier-high)',
+              marginBottom: '4px',
+            }}
+          >
             Engine Guardrail Errors
           </div>
           {result.guardrailErrors.map((e, i) => (
-            <p key={i} style={{ fontSize: '11px', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)', lineHeight: 1.4 }}>
+            <p
+              key={i}
+              style={{
+                fontSize: '11px',
+                color: 'var(--text-secondary)',
+                fontFamily: 'var(--font-mono)',
+                lineHeight: 1.4,
+              }}
+            >
               {e}
             </p>
           ))}

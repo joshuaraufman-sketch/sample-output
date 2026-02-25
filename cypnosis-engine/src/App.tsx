@@ -11,6 +11,7 @@ import { ACBPanel } from './components/analysis/ACBPanel';
 import { SummaryHeader } from './components/analysis/SummaryHeader';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
 import { SettingsPanel } from './components/settings/SettingsPanel';
+import { CollapsibleSection } from './components/shared/CollapsibleSection';
 
 function AppInner() {
   const { openPanel } = useSettings();
@@ -85,7 +86,10 @@ function AppInner() {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           {/* Monte Carlo toggle */}
-          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '11px', color: 'var(--text-muted)' }}>
+          <label
+            style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '11px', color: 'var(--text-muted)' }}
+            title="Monte Carlo simulation: runs 500 iterations sampling parameter uncertainty (fm, inhibition strength, PGx) to produce a P5–P95 AUC confidence interval per drug. Increases computation time."
+          >
             <input
               type="checkbox"
               checked={monteCarlo}
@@ -152,18 +156,15 @@ function AppInner() {
         }}>
           <DrugInputPanel onAnalyze={handleAnalyze} isLoading={isLoading} />
 
-          {/* Disclaimer in sidebar */}
-          <div style={{
-            padding: '16px 24px',
-            borderTop: '1px solid var(--border-subtle)',
-            marginTop: 'auto',
-          }}>
-            <div style={{ fontSize: '10px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-              <strong style={{ display: 'block', marginBottom: '4px', letterSpacing: '0.04em', textTransform: 'uppercase' }}>Scope Limitation</strong>
-              This engine models pharmacokinetic exposure and pharmacodynamic mechanism burden.
-              It does not predict clinical outcomes, adverse event probability, or replace clinical judgment.
-              All outputs are investigational and must be interpreted by qualified clinicians.
-            </div>
+          {/* Scope Limitations — collapsible, closed by default */}
+          <div style={{ padding: '12px 16px', borderTop: '1px solid var(--border-subtle)', marginTop: 'auto' }}>
+            <CollapsibleSection title="Scope Limitations" defaultOpen={false}>
+              <p style={{ fontSize: '10px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+                This engine models pharmacokinetic exposure and pharmacodynamic mechanism burden.
+                It does not predict clinical outcomes, adverse event probability, or replace clinical judgment.
+                All outputs are investigational and must be interpreted by qualified clinicians.
+              </p>
+            </CollapsibleSection>
           </div>
         </aside>
 

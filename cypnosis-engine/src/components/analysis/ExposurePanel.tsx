@@ -293,47 +293,54 @@ function ExposureCard({ result }: { result: ExposureResult }) {
         </div>
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontSize: '9px', color: 'var(--text-muted)', marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-            Shift Tier
+            Medication Exposure Tier
           </div>
           <SeverityBadge tier={result.severityTier} />
         </div>
       </div>
 
-      {/* Key metrics: AUC Ratio | Modeled Exposure | Effective Dose */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '12px' }}>
-        <div style={{ background: 'var(--surface-raised)', padding: '10px 12px', borderRadius: '7px' }}>
-          <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>
-            AUC Ratio
-          </div>
-          <div style={{ fontSize: '20px', fontWeight: 700, fontFamily: 'var(--font-mono)', color: `var(--tier-${result.severityTier})`, letterSpacing: '-0.02em' }}>
-            {result.aucRatio.toFixed(2)}×
-          </div>
-        </div>
-
+      {/* Key metrics: Modeled Exposure (dominant) | Exposure-Equivalent Dose */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+        {/* Exposure % — dominant; AUC ratio as secondary microtext */}
         <div style={{ background: 'var(--surface-raised)', padding: '10px 12px', borderRadius: '7px' }}>
           <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>
             Modeled Exposure
           </div>
           <div style={{
-            fontSize: '20px',
-            fontWeight: 700,
+            fontSize: '28px',
+            fontWeight: 800,
             fontFamily: 'var(--font-mono)',
             color: modeledExposurePct > 100
               ? `var(--tier-${result.severityTier})`
               : modeledExposurePct < 100
                 ? 'var(--tier-mild)'
                 : 'var(--text-secondary)',
-            letterSpacing: '-0.02em',
+            letterSpacing: '-0.03em',
+            lineHeight: 1,
           }}>
             {modeledExposurePct}%
           </div>
+          <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: '3px' }}>
+            of baseline
+          </div>
+          {/* AUC ratio — secondary microtext */}
+          <div
+            style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}
+            title="AUC ratio: modeled area under the concentration-time curve relative to unadjusted baseline (1.00× = no change)"
+          >
+            AUC ratio {result.aucRatio.toFixed(2)}×
+          </div>
         </div>
 
+        {/* Exposure-Equivalent Dose */}
         <div style={{ background: 'var(--surface-raised)', padding: '10px 12px', borderRadius: '7px' }}>
-          <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>
-            Effective Dose
+          <div
+            style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}
+            title="Exposure-equivalent dose: the baseline dose that would produce equivalent systemic exposure to the entered dose under current interactions. Modeled estimate — not a prescribing recommendation."
+          >
+            Exposure-Equivalent Dose
           </div>
-          <div style={{ fontSize: '16px', fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+          <div style={{ fontSize: '22px', fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--text-primary)', letterSpacing: '-0.02em', lineHeight: 1 }}>
             {result.adjustedDoseEquivalent !== undefined ? `≈ ${result.adjustedDoseEquivalent} mg` : '—'}
           </div>
         </div>
@@ -377,13 +384,19 @@ function ExposureCard({ result }: { result: ExposureResult }) {
               .sort((a, b) => b.fm - a.fm)
               .map(p => (
                 <div key={p.pathway} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '5px 8px', background: 'var(--surface-overlay)', borderRadius: '5px' }}>
-                  <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--accent)', minWidth: '70px' }}>{p.pathway}</span>
-                  <span style={{ fontSize: '10px', color: 'var(--text-muted)', minWidth: '40px' }}>fm {(p.fm * 100).toFixed(0)}%</span>
+                  {/* Pathway name — fixed left width */}
+                  <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--accent)', width: '70px', flexShrink: 0 }}>{p.pathway}</span>
+                  {/* Mini bar — flex fill */}
                   <div style={{ flex: 1, height: '3px', background: 'var(--border-default)', borderRadius: '2px', overflow: 'hidden' }}>
                     <div style={{ width: `${Math.min(100, p.fm * 100)}%`, height: '100%', background: p.netMultiplier > 1.5 ? 'var(--tier-high)' : p.netMultiplier > 1.1 ? 'var(--tier-moderate)' : p.netMultiplier < 0.8 ? 'var(--tier-mild)' : 'var(--text-muted)' }} />
                   </div>
+                  {/* fm % — right-aligned fixed width */}
+                  <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', width: '36px', flexShrink: 0, textAlign: 'right' }}>
+                    {(p.fm * 100).toFixed(0)}%
+                  </span>
+                  {/* Perpetrator microtext — right-aligned */}
                   {p.perpetrators.length > 0 && (
-                    <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+                    <span style={{ fontSize: '10px', color: 'var(--text-muted)', flexShrink: 0, maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {p.perpetrators.map(pp => `${pp.drugId} (${pp.role})`).join(', ')}
                     </span>
                   )}
