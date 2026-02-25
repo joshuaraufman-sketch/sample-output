@@ -113,6 +113,7 @@ export const MISC_DRUGS: Record<string, DrugCard> = {
     pathwayModifiers: [
       { pathway: 'CYP2C9', role: 'inhibitor', strength: 'weak' },
       { pathway: 'UGT', role: 'inhibitor', strength: 'moderate' },
+      { pathway: 'UGT1A4', role: 'inhibitor', strength: 'strong' },
     ],
     pgpSubstrate: 'none',
     qt: { baselineRisk: 'none', concentrationDependent: false },

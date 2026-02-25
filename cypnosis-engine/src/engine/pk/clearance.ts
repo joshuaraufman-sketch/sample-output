@@ -349,7 +349,16 @@ export function reconstructClearance(
 
 /**
  * Compute adjusted dose equivalent.
- * If AUC is 2× elevated, clinically equivalent exposure at ½ the dose.
+ * Represents the baseline-equivalent dose the patient is actually experiencing
+ * given current interactions:
+ *   effectiveDose = inputDose × aucRatio
+ *
+ * Examples:
+ *   - Inhibitor doubles AUC (aucRatio 2.0): 400 mg × 2.0 = 800 mg equivalent
+ *     (patient is experiencing as much drug as an unaffected patient on 800 mg)
+ *   - Smoking induces CYP1A2, reducing AUC (aucRatio 0.8): 400 mg × 0.8 = 320 mg equivalent
+ *     (patient is experiencing only as much drug as an unaffected patient on 320 mg)
+ *
  * ≈ symbol required in UI — this is a modeled estimate, not a prescription.
  */
 export function computeAdjustedDoseEquivalent(
@@ -357,5 +366,5 @@ export function computeAdjustedDoseEquivalent(
   aucRatio: number
 ): number {
   if (aucRatio <= 0) return inputDose;
-  return inputDose / aucRatio;
+  return inputDose * aucRatio;
 }
