@@ -220,6 +220,15 @@ export interface ExposureResult {
     activityMultiplier: number;
   };
 
+  // Smoking intrinsic modifier applied (populated when smokingStatus = 'current')
+  smokingModifier?: {
+    /** Pathways where smoking induction increased intrinsic CL */
+    affectedPathways: Array<{
+      pathway: MetabolicPathway;
+      multiplier: number;
+    }>;
+  };
+
   // Active moiety (if applicable)
   activeMoietyAucRatio?: number;
 

@@ -15,6 +15,7 @@ import type {
 } from '../types';
 import { reconstructClearance } from './clearance';
 import { clampAUCRatio } from '../validators/guards';
+import type { SmokingStatus } from './intrinsicModifier';
 
 export interface MonteCarloConfig {
   iterations?: number;           // Default: 1000
@@ -82,7 +83,8 @@ export function runMonteCarlo(
   victim: DrugCard,
   perpetrators: DrugCard[],
   pgxProfile?: PGxProfile,
-  config: MonteCarloConfig = {}
+  config: MonteCarloConfig = {},
+  smokingStatus: SmokingStatus = 'never'
 ): MonteCarloResult {
   const {
     iterations = 1000,
@@ -108,7 +110,8 @@ export function runMonteCarlo(
       const { aucRatio } = reconstructClearance(
         perturbedVictim,
         perturbedPerpetrators,
-        pgxProfile
+        pgxProfile,
+        smokingStatus
       );
 
       const capped = clampAUCRatio(victim.id, aucRatio, victim.plausibilityCap ?? 10.0);

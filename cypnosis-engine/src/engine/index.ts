@@ -19,6 +19,7 @@ import type {
   PatientContext,
 } from './types';
 import { reconstructClearance, computeAdjustedDoseEquivalent, computePGxModifier } from './pk/clearance';
+import { resolveSmokingStatus } from './pk/intrinsicModifier';
 import { classifyAUCRatio, generateMechanismSummary } from './pk/severity';
 import { computeSTRiC } from './pd/stric';
 import { computeQT } from './pd/qt';
@@ -27,8 +28,8 @@ import { computeComplexityIndex } from './complexity/index';
 import { runMonteCarlo } from './pk/montecarlo';
 import { EngineConstraintError } from './validators/guards';
 
-export const ENGINE_VERSION = '2.0.0';
-export const MODEL_FRAMEWORK_VERSION = 'CYPnosis-MBM-2.0';
+export const ENGINE_VERSION = '2.1.0';
+export const MODEL_FRAMEWORK_VERSION = 'CYPnosis-MBM-2.1';
 
 export interface AnalysisOptions {
   runMonteCarlo?: boolean;
@@ -72,25 +73,42 @@ export function runAnalysis(
 
   const allCards = resolvedDrugs.map(r => r.card);
   const pgxProfile = options.patientContext?.pgxProfile;
+  // Resolve smoking status — 'former' maps to 'never' (cessation kinetics deferred)
+  const smokingStatus = resolveSmokingStatus(options.patientContext?.smokingStatus);
 
   // ── Step 2: Per-drug exposure calculation ──────────────────────────────────
   const exposureResults: ExposureResult[] = [];
 
   for (const { input, card } of resolvedDrugs) {
     try {
-      const { aucRatio, pathwayContributions, conflicts, warnings: pkWarnings } =
-        reconstructClearance(card, allCards, pgxProfile);
+      const {
+        aucRatio,
+        pathwayContributions,
+        conflicts,
+        warnings: pkWarnings,
+        smokingAffectedPathways,
+      } = reconstructClearance(card, allCards, pgxProfile, smokingStatus);
 
       warnings.push(...pkWarnings);
       const exposureChangePct = parseFloat(((aucRatio - 1) * 100).toFixed(1));
       const severityTier = classifyAUCRatio(aucRatio);
 
-      const mechanismSummary = generateMechanismSummary(
+      let mechanismSummary = generateMechanismSummary(
         card.id,
         aucRatio,
         pathwayContributions,
         conflicts
       );
+
+      // Append smoking modifier note to mechanism summary when active
+      if (smokingAffectedPathways.length > 0) {
+        const pathwayList = smokingAffectedPathways
+          .map(p => `${p.pathway} (×${p.multiplier.toFixed(2)})`)
+          .join(', ');
+        mechanismSummary +=
+          ` Smoking-active PAH induction applied at intrinsic layer: ${pathwayList}.` +
+          ' Exposure-equivalent shift due to smoking reflected in modeled AUC.';
+      }
 
       const pgxMod = computePGxModifier(card, pgxProfile);
 
@@ -108,7 +126,7 @@ export function runAnalysis(
         try {
           monteCarlo = runMonteCarlo(card, allCards, pgxProfile, {
             iterations: options.monteCarloIterations ?? 1000,
-          });
+          }, smokingStatus);
         } catch (e) {
           warnings.push(`Monte Carlo failed for ${card.id}: ${e instanceof Error ? e.message : String(e)}`);
         }
@@ -128,6 +146,9 @@ export function runAnalysis(
           phenotype: pgxMod.phenotype as any,
           activityMultiplier: pgxMod.multiplier,
         } : undefined,
+        smokingModifier: smokingAffectedPathways.length > 0
+          ? { affectedPathways: smokingAffectedPathways }
+          : undefined,
         nonlinearFlag: card.nonlinearPK,
         severityTier,
         mechanismSummary,
@@ -143,7 +164,7 @@ export function runAnalysis(
   }
 
   // ── Step 3: Complexity Index ───────────────────────────────────────────────
-  const complexity = computeComplexityIndex(allCards);
+  const complexity = computeComplexityIndex(allCards, smokingStatus === 'current');
 
   // ── Step 4: PD Models ──────────────────────────────────────────────────────
   const stric = computeSTRiC(allCards, exposureResults);

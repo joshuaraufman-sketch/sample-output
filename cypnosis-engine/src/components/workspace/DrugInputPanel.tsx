@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { searchDrugs } from '../../data/drugs/index';
-import type { DrugInput } from '../../engine/types';
+import type { DrugInput, PatientContext } from '../../engine/types';
 import type { DrugCard } from '../../data/schema';
 
 interface DrugRow {
@@ -24,7 +24,7 @@ function createRow(): DrugRow {
 }
 
 interface Props {
-  onAnalyze: (inputs: DrugInput[]) => void;
+  onAnalyze: (inputs: DrugInput[], patientContext: PatientContext) => void;
   isLoading: boolean;
 }
 
@@ -32,6 +32,7 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
   const [rows, setRows] = useState<DrugRow[]>([createRow(), createRow()]);
   const [activeAutocomplete, setActiveAutocomplete] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<DrugCard[]>([]);
+  const [smoking, setSmoking] = useState(false);
 
   const updateRow = (rowId: string, patch: Partial<DrugRow>) => {
     setRows(rows => rows.map(r => r.id === rowId ? { ...r, ...patch } : r));
@@ -75,7 +76,10 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
       dose: r.dose ? parseFloat(r.dose) : undefined,
       unit: r.unit,
     }));
-    onAnalyze(inputs);
+    const patientContext: PatientContext = {
+      smokingStatus: smoking ? 'current' : 'never',
+    };
+    onAnalyze(inputs, patientContext);
   };
 
   return (
@@ -316,6 +320,61 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
       >
         + Add Drug
       </button>
+
+      {/* ── Patient Context ─────────────────────────────────────────────── */}
+      <div style={{
+        marginBottom: '16px',
+        padding: '12px 14px',
+        background: 'var(--surface-card)',
+        border: '1px solid var(--border-subtle)',
+        borderRadius: '8px',
+      }}>
+        <div style={{
+          fontSize: '10px',
+          fontWeight: 700,
+          letterSpacing: '0.06em',
+          textTransform: 'uppercase',
+          color: 'var(--text-muted)',
+          marginBottom: '10px',
+        }}>
+          Patient Context
+        </div>
+
+        {/* Smoking toggle */}
+        <label
+          style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '10px',
+            cursor: 'pointer',
+          }}
+          title="Models induction of select metabolic pathways associated with combustion-derived polycyclic aromatic hydrocarbons. Does not apply to nicotine replacement therapy."
+        >
+          <input
+            type="checkbox"
+            checked={smoking}
+            onChange={e => setSmoking(e.target.checked)}
+            style={{
+              marginTop: '1px',
+              cursor: 'pointer',
+              accentColor: 'var(--accent)',
+              width: '14px',
+              height: '14px',
+              flexShrink: 0,
+            }}
+          />
+          <div>
+            <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', lineHeight: 1.3 }}>
+              Smoking (Combustible Tobacco Use)
+            </div>
+            <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: '3px', lineHeight: 1.5 }}>
+              {smoking
+                ? 'CYP1A2, CYP2E1, UGT1A1/1A4 induction active. Does not apply to NRT.'
+                : 'Applies PAH-mediated CYP1A2 induction modifier at intrinsic layer.'}
+            </div>
+          </div>
+        </label>
+      </div>
 
       {/* Analyze Button */}
       <button

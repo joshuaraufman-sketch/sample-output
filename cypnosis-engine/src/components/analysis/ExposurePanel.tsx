@@ -413,6 +413,22 @@ function ExposureCard({ result }: { result: ExposureResult }) {
         </div>
       )}
 
+      {/* Smoking intrinsic modifier */}
+      {result.smokingModifier && result.smokingModifier.affectedPathways.length > 0 && (
+        <div style={{ marginTop: '10px', padding: '8px 12px', background: 'rgba(210, 153, 34, 0.07)', border: '1px solid rgba(210, 153, 34, 0.22)', borderRadius: '6px', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+          <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--tier-moderate)', letterSpacing: '0.05em', textTransform: 'uppercase', flexShrink: 0, marginTop: '1px' }}>
+            Smoking
+          </span>
+          <span style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+            Exposure-equivalent shift due to smoking applied — PAH-mediated induction at{' '}
+            {result.smokingModifier.affectedPathways
+              .map(p => `${p.pathway} (×${p.multiplier.toFixed(2)})`)
+              .join(', ')}.
+            {' '}Does not apply to nicotine replacement therapy.
+          </span>
+        </div>
+      )}
+
       {/* Monte Carlo */}
       {result.monteCarlo && (
         <div style={{ marginTop: '10px', padding: '8px 12px', background: 'var(--surface-overlay)', borderRadius: '6px', display: 'flex', gap: '16px', alignItems: 'center' }}>

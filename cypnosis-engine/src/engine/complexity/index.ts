@@ -37,8 +37,14 @@ const COMPLEXITY_BANDS: Record<SeverityTier, string> = {
 
 /**
  * Main Interaction Complexity Index computation.
+ *
+ * @param drugs         All drug cards in the regimen
+ * @param smokingActive True when patient has active combustible tobacco use
  */
-export function computeComplexityIndex(drugs: DrugCard[]): ComplexityResult {
+export function computeComplexityIndex(
+  drugs: DrugCard[],
+  smokingActive = false
+): ComplexityResult {
   const edges: InteractionEdge[] = [];
   const pathwaysInvolved = new Set<MetabolicPathway>();
   const conflictedPathways = new Set<string>();
@@ -85,6 +91,16 @@ export function computeComplexityIndex(drugs: DrugCard[]): ComplexityResult {
   // Compute stacking depth: max number of perpetrators on a single victim pathway
   const stackingDepth = computeStackingDepth(uniqueEdges);
 
+  // Count drugs with CYP1A2 fm ≥ 0.3 — affected by smoking induction modifier
+  let smokingCYP1A2ModifierCount = 0;
+  if (smokingActive) {
+    for (const drug of drugs) {
+      if ((drug.fm['CYP1A2'] ?? 0) >= 0.3) {
+        smokingCYP1A2ModifierCount++;
+      }
+    }
+  }
+
   // Compute structural score
   const score = computeScore(
     uniqueEdges.length,
@@ -92,7 +108,8 @@ export function computeComplexityIndex(drugs: DrugCard[]): ComplexityResult {
     stackingDepth,
     conflictedPathways.size,
     highFmVictimCount,
-    drugs.length
+    drugs.length,
+    smokingCYP1A2ModifierCount
   );
 
   const overallTier = classifyComplexityScore(score);
@@ -103,7 +120,8 @@ export function computeComplexityIndex(drugs: DrugCard[]): ComplexityResult {
     conflictedPathways,
     stackingDepth,
     highFmVictimCount,
-    drugs
+    drugs,
+    smokingCYP1A2ModifierCount
   );
 
   return {
@@ -165,7 +183,8 @@ function computeScore(
   stackingDepth: number,
   conflictCount: number,
   highFmVictims: number,
-  drugCount: number
+  drugCount: number,
+  smokingCYP1A2ModifierCount = 0
 ): number {
   // Weighted structural score (0–100)
   let score = 0;
@@ -187,6 +206,12 @@ function computeScore(
   // High-fm victim vulnerability
   score += Math.min(10, highFmVictims * 5);
 
+  // Smoking structural modifier: +5 per CYP1A2-dependent drug (fm ≥ 0.3)
+  // Each qualifies as +1 structural modifier per specification.
+  // Reflects elevated fragility when CYP1A2 induction intersects with
+  // potential inhibitor co-prescription.
+  score += Math.min(10, smokingCYP1A2ModifierCount * 5);
+
   return Math.min(100, Math.round(score));
 }
 
@@ -195,7 +220,8 @@ function generateStructuralNotes(
   conflictedPathways: Set<string>,
   stackingDepth: number,
   highFmVictims: number,
-  drugs: DrugCard[]
+  drugs: DrugCard[],
+  smokingCYP1A2ModifierCount = 0
 ): string[] {
   const notes: string[] = [];
 
@@ -223,8 +249,23 @@ function generateStructuralNotes(
     notes.push(`${strongEdges.length} strong-strength interaction edge(s) present.`);
   }
 
-  if (edges.length === 0) {
+  if (smokingCYP1A2ModifierCount > 0) {
+    const cy1a2DrugNames = drugs
+      .filter(d => (d.fm['CYP1A2'] ?? 0) >= 0.3)
+      .map(d => d.displayName)
+      .join(', ');
+    notes.push(
+      `Smoking-active CYP1A2 induction introduces an intrinsic pathway modifier for ` +
+      `${smokingCYP1A2ModifierCount} CYP1A2-dependent drug(s) (${cy1a2DrugNames}). ` +
+      `Structural interdependence is elevated: co-prescription of a CYP1A2 inhibitor ` +
+      `would partially counteract the induction-driven exposure shift.`
+    );
+  }
+
+  if (edges.length === 0 && smokingCYP1A2ModifierCount === 0) {
     notes.push('No meaningful metabolic interaction structure detected at modeled fm thresholds.');
+  } else if (edges.length === 0) {
+    notes.push('No DDI-mediated interaction edges detected. Smoking intrinsic modifier is the sole structural contributor.');
   }
 
   return notes;

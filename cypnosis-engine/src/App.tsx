@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { DrugInput, AnalysisResult } from './engine/types';
+import type { DrugInput, AnalysisResult, PatientContext } from './engine/types';
 import { runAnalysis, ENGINE_VERSION } from './engine/index';
 import { DRUG_REGISTRY, DRUG_COUNT } from './data/drugs/index';
 import { DrugInputPanel } from './components/workspace/DrugInputPanel';
@@ -19,7 +19,7 @@ function AppInner() {
   const [isLoading, setIsLoading] = useState(false);
   const [monteCarlo, setMonteCarlo] = useState(false);
 
-  const handleAnalyze = (inputs: DrugInput[]) => {
+  const handleAnalyze = (inputs: DrugInput[], patientContext: PatientContext) => {
     setIsLoading(true);
     setError(null);
 
@@ -27,6 +27,7 @@ function AppInner() {
       const analysisResult = runAnalysis(inputs, DRUG_REGISTRY, {
         runMonteCarlo: monteCarlo,
         monteCarloIterations: 500,
+        patientContext,
       });
       setResult(analysisResult);
     } catch (e) {

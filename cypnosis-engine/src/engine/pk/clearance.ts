@@ -21,6 +21,7 @@ import {
   detectInductionInhibitionConflict,
   enforceMonotonicStacking,
 } from '../validators/guards';
+import { computeSmokingModifier, type SmokingStatus } from './intrinsicModifier';
 
 // ─── Interaction Multiplier Table ────────────────────────────────────────────
 // Conservative estimates (low end of clinical ranges)
@@ -159,17 +160,21 @@ export function computePGxModifier(
 export function reconstructClearance(
   victim: DrugCard,
   perpetrators: DrugCard[],
-  pgxProfile?: PGxProfile
+  pgxProfile?: PGxProfile,
+  smokingStatus: SmokingStatus = 'never'
 ): {
   clRatio: number;
   aucRatio: number;
   pathwayContributions: PathwayContribution[];
   conflicts: string[];
   warnings: string[];
+  /** Pathways where smoking induction modified intrinsic activity (multiplier > 1.0) */
+  smokingAffectedPathways: Array<{ pathway: MetabolicPathway; multiplier: number }>;
 } {
   const pathwayContributions: PathwayContribution[] = [];
   const conflicts: string[] = [];
   const warnings: string[] = [];
+  const smokingAffectedPathways: Array<{ pathway: MetabolicPathway; multiplier: number }> = [];
 
   // Calculate non-metabolic clearance fraction (immune to DDIs)
   const fmValues = Object.values(victim.fm).filter((v): v is number => v !== undefined);
@@ -253,6 +258,17 @@ export function reconstructClearance(
       }
     }
 
+    // ── M_smoke(k): Environmental intrinsic induction ─────────────────────────
+    // Smoking modifier enters at the same architectural layer as PGx —
+    // it scales intrinsic pathway activity before DDI calculation.
+    // Adj_i,k = M_regimen(k) × M_PGx(k) × M_smoke(k)
+    // Smoking increases CL (induction → more efficient clearance → lower AUC).
+    const smokeMod = computeSmokingModifier(pathwayKey, smokingStatus);
+    if (smokeMod > 1.0) {
+      pathwayActivity *= smokeMod;
+      smokingAffectedPathways.push({ pathway: pathwayKey, multiplier: smokeMod });
+    }
+
     // Apply inhibition: each inhibitor reduces pathway activity
     // Inhibitor multiplier table gives the INCREASE in AUC (e.g. 2.0 = 2× AUC)
     // For CL contribution: CL_contribution = fm × (1 / inhibition_factor)
@@ -327,6 +343,7 @@ export function reconstructClearance(
     pathwayContributions,
     conflicts,
     warnings,
+    smokingAffectedPathways,
   };
 }
 
