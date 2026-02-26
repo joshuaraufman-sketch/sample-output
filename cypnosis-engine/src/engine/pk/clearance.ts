@@ -12,7 +12,6 @@ import type {
   DrugCard,
   MetabolicPathway,
   InteractionStrength,
-  PGxProfile,
   PathwayContribution,
 } from '../types';
 import {
@@ -22,6 +21,8 @@ import {
   enforceMonotonicStacking,
 } from '../validators/guards';
 import { computeSmokingModifier, type SmokingStatus } from './intrinsicModifier';
+import type { IntrinsicActivityModifiers } from './pgx/schema';
+import { NEUTRAL_PGX } from './pgx/resolve';
 
 // ─── Interaction Multiplier Table ────────────────────────────────────────────
 // Conservative estimates (low end of clinical ranges)
@@ -86,71 +87,13 @@ const PATHWAY_MULTIPLIERS: Partial<Record<MetabolicPathway, MultiplierEntry>> = 
   },
 };
 
-// ─── PGx Activity Multipliers ────────────────────────────────────────────────
-
-const PGX_ACTIVITY_MULTIPLIERS: Record<string, number> = {
-  ultrarapid_metabolizer: 1.5,   // > normal enzyme activity
-  rapid_metabolizer: 1.25,
-  normal_metabolizer: 1.0,
-  intermediate_metabolizer: 0.5,
-  poor_metabolizer: 0.0,         // effectively no pathway activity
-};
-
-/**
- * Compute PGx activity multiplier for a drug's primary pathways.
- * Modifies the fm of affected pathways based on phenotype.
- */
-export function computePGxModifier(
-  drug: DrugCard,
-  pgxProfile?: PGxProfile
-): { pathway: string; phenotype: string; multiplier: number } | null {
-  if (!pgxProfile) return null;
-
-  // Find the highest-fm CYP pathway that has PGx data
-  let dominantPathway: string | null = null;
-  let dominantFm = 0;
-
-  for (const [pathway, fm] of Object.entries(drug.fm)) {
-    if (fm !== undefined && fm > dominantFm && drug.pgx[pathway as keyof typeof drug.pgx]) {
-      dominantFm = fm;
-      dominantPathway = pathway;
-    }
-  }
-
-  if (!dominantPathway) return null;
-
-  const phenotype = pgxProfile[dominantPathway as keyof PGxProfile];
-  if (!phenotype) return null;
-
-  const baseMultiplier = PGX_ACTIVITY_MULTIPLIERS[phenotype] ?? 1.0;
-
-  // Check if drug has specific phenotype effect data
-  const pgxData = drug.pgx[dominantPathway as keyof typeof drug.pgx];
-  if (pgxData?.phenotypeEffects) {
-    const specific = pgxData.phenotypeEffects[phenotype];
-    if (specific) {
-      return {
-        pathway: dominantPathway,
-        phenotype,
-        multiplier: specific.activityMultiplier,
-      };
-    }
-  }
-
-  return {
-    pathway: dominantPathway,
-    phenotype,
-    multiplier: baseMultiplier,
-  };
-}
-
 /**
  * Main clearance reconstruction function.
  *
  * Algorithm:
  * 1. For each metabolic pathway in victim's fm decomposition:
  *    a. Collect all perpetrators acting on that pathway
- *    b. Apply PGx modifier to pathway activity
+ *    b. Apply resolvedPGx modifier to pathway activity (v2 architecture)
  *    c. Calculate net pathway multiplier (inhibition + induction)
  *    d. Detect conflicts (simultaneous induction + inhibition)
  * 2. Reconstruct clearance ratio:
@@ -160,8 +103,8 @@ export function computePGxModifier(
 export function reconstructClearance(
   victim: DrugCard,
   perpetrators: DrugCard[],
-  pgxProfile?: PGxProfile,
-  smokingStatus: SmokingStatus = 'never'
+  smokingStatus: SmokingStatus = 'never',
+  resolvedPGx: IntrinsicActivityModifiers = NEUTRAL_PGX
 ): {
   clRatio: number;
   aucRatio: number;
@@ -180,9 +123,6 @@ export function reconstructClearance(
   const fmValues = Object.values(victim.fm).filter((v): v is number => v !== undefined);
   const totalFm = fmValues.reduce((a, b) => a + b, 0);
   const nonMetabolicFm = Math.max(0, 1.0 - totalFm);
-
-  // PGx modifier for this victim
-  const pgxMod = computePGxModifier(victim, pgxProfile);
 
   let clRatioNumerator = 0;
 
@@ -237,9 +177,13 @@ export function reconstructClearance(
     // Baseline = 1.0 (normal activity)
     let pathwayActivity = 1.0;
 
-    // Apply PGx modifier if this is the dominant pathway
-    if (pgxMod && pgxMod.pathway === pathway) {
-      pathwayActivity = pgxMod.multiplier;
+    // ── v2 PGx: per-pathway intrinsic activity modifier ───────────────────────
+    const pgxEntry = resolvedPGx.enabled
+      ? resolvedPGx.enzyme[pathwayKey as keyof typeof resolvedPGx.enzyme]
+      : undefined;
+
+    if (pgxEntry !== undefined) {
+      pathwayActivity = pgxEntry.activityMultiplier;
       if (pathwayActivity === 0) {
         // Poor metabolizer: pathway is non-functional
         // Treat as if pathway is absent — no DDI contribution from this pathway
@@ -250,9 +194,6 @@ export function reconstructClearance(
           netMultiplier: 0,
           clContribution: 0,
         });
-        // This fm fraction routed to renal (conservative)
-        // Actually: in PM, drug accumulates → aucRatio increases
-        // We model this by keeping fm fraction but zeroing pathway activity
         // CL_ratio contribution = fm × 0 = 0 (no clearance via this route)
         continue;
       }
@@ -261,7 +202,7 @@ export function reconstructClearance(
     // ── M_smoke(k): Environmental intrinsic induction ─────────────────────────
     // Smoking modifier enters at the same architectural layer as PGx —
     // it scales intrinsic pathway activity before DDI calculation.
-    // Adj_i,k = M_regimen(k) × M_PGx(k) × M_smoke(k)
+    // Adj_i,k = M_PGx(k) × M_smoke(k)
     // Smoking increases CL (induction → more efficient clearance → lower AUC).
     const smokeMod = computeSmokingModifier(pathwayKey, smokingStatus);
     if (smokeMod > 1.0) {
@@ -286,17 +227,19 @@ export function reconstructClearance(
       inductionFactor = Math.min(...inducers.map(i => i.multiplier));
     }
 
-    // Combined pathway activity:
+    // Combined pathway activity (Adj):
     // Inhibition REDUCES clearance (÷ by inhibitionFactor for CL)
     // Induction INCREASES clearance (× inductionFactor for CL)
-    const combinedCLModifier = (pathwayActivity * inductionFactor) / inhibitionFactor;
+    const Adj = (pathwayActivity * inductionFactor) / inhibitionFactor;
 
     // Pathway's contribution to overall CL ratio
-    const clContribution = fm * combinedCLModifier;
+    const clContribution = fm * Adj;
     clRatioNumerator += clContribution;
 
-    // Net multiplier for AUC interpretation
-    const netMultiplier = inhibitionFactor / (pathwayActivity * inductionFactor);
+    // Net AUC multiplier: 1/Adj, with guard against near-zero denominator.
+    // Derives directly from the clamped Adj used in clearance math, ensuring
+    // mathematical consistency and monotonic behavior.
+    const netMultiplier = 1.0 / Math.max(Adj, 1e-6);
 
     pathwayContributions.push({
       pathway: pathwayKey,

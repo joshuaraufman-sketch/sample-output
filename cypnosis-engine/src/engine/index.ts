@@ -18,7 +18,7 @@ import type {
   ExposureResult,
   PatientContext,
 } from './types';
-import { reconstructClearance, computeAdjustedDoseEquivalent, computePGxModifier } from './pk/clearance';
+import { reconstructClearance, computeAdjustedDoseEquivalent } from './pk/clearance';
 import { resolveSmokingStatus } from './pk/intrinsicModifier';
 import { classifyAUCRatio, generateMechanismSummary } from './pk/severity';
 import { computeSTRiC } from './pd/stric';
@@ -72,7 +72,6 @@ export function runAnalysis(
   }
 
   const allCards = resolvedDrugs.map(r => r.card);
-  const pgxProfile = options.patientContext?.pgxProfile;
   // Resolve smoking status — 'former' maps to 'never' (cessation kinetics deferred)
   const smokingStatus = resolveSmokingStatus(options.patientContext?.smokingStatus);
 
@@ -87,7 +86,7 @@ export function runAnalysis(
         conflicts,
         warnings: pkWarnings,
         smokingAffectedPathways,
-      } = reconstructClearance(card, allCards, pgxProfile, smokingStatus);
+      } = reconstructClearance(card, allCards, smokingStatus);
 
       warnings.push(...pkWarnings);
       const exposureChangePct = parseFloat(((aucRatio - 1) * 100).toFixed(1));
@@ -110,8 +109,6 @@ export function runAnalysis(
           ' Exposure-equivalent shift due to smoking reflected in modeled AUC.';
       }
 
-      const pgxMod = computePGxModifier(card, pgxProfile);
-
       let adjustedDoseEquivalent: number | undefined;
       if (input.dose !== undefined && input.dose > 0) {
         const doseInMg = normalizeDose(input.dose, input.unit ?? 'mg');
@@ -124,7 +121,7 @@ export function runAnalysis(
       let monteCarlo = undefined;
       if (options.runMonteCarlo) {
         try {
-          monteCarlo = runMonteCarlo(card, allCards, pgxProfile, {
+          monteCarlo = runMonteCarlo(card, allCards, {
             iterations: options.monteCarloIterations ?? 1000,
           }, smokingStatus);
         } catch (e) {
@@ -141,11 +138,7 @@ export function runAnalysis(
         exposureChangePct,
         adjustedDoseEquivalent,
         pathwayContributions,
-        pgxModifier: pgxMod ? {
-          pathway: pgxMod.pathway as any,
-          phenotype: pgxMod.phenotype as any,
-          activityMultiplier: pgxMod.multiplier,
-        } : undefined,
+        pgxModifier: undefined,
         smokingModifier: smokingAffectedPathways.length > 0
           ? { affectedPathways: smokingAffectedPathways }
           : undefined,

@@ -11,7 +11,6 @@
 import type {
   DrugCard,
   MonteCarloResult,
-  PGxProfile,
 } from '../types';
 import { reconstructClearance } from './clearance';
 import { clampAUCRatio } from '../validators/guards';
@@ -82,7 +81,6 @@ function perturbDrug(drug: DrugCard, fmCV: number, rng: () => number): DrugCard 
 export function runMonteCarlo(
   victim: DrugCard,
   perpetrators: DrugCard[],
-  pgxProfile?: PGxProfile,
   config: MonteCarloConfig = {},
   smokingStatus: SmokingStatus = 'never'
 ): MonteCarloResult {
@@ -110,7 +108,6 @@ export function runMonteCarlo(
       const { aucRatio } = reconstructClearance(
         perturbedVictim,
         perturbedPerpetrators,
-        pgxProfile,
         smokingStatus
       );
 
