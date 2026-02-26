@@ -11,7 +11,6 @@ import { ACBPanel } from './components/analysis/ACBPanel';
 import { SummaryHeader } from './components/analysis/SummaryHeader';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
 import { SettingsPanel } from './components/settings/SettingsPanel';
-import { CollapsibleSection } from './components/shared/CollapsibleSection';
 
 function AppInner() {
   const { openPanel } = useSettings();
@@ -155,17 +154,6 @@ function AppInner() {
           height: 'calc(100vh - 48px)',
         }}>
           <DrugInputPanel onAnalyze={handleAnalyze} isLoading={isLoading} />
-
-          {/* Scope Limitations — collapsible, closed by default */}
-          <div style={{ padding: '12px 16px', borderTop: '1px solid var(--border-subtle)', marginTop: 'auto' }}>
-            <CollapsibleSection title="Scope Limitations" defaultOpen={false}>
-              <p style={{ fontSize: '10px', color: 'var(--text-muted)', lineHeight: 1.6 }}>
-                This engine models pharmacokinetic exposure and pharmacodynamic mechanism burden.
-                It does not predict clinical outcomes, adverse event probability, or replace clinical judgment.
-                All outputs are investigational and must be interpreted by qualified clinicians.
-              </p>
-            </CollapsibleSection>
-          </div>
         </aside>
 
         {/* Right: Analysis Results */}

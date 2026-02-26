@@ -56,7 +56,15 @@ export function SummaryHeader({ result }: Props) {
       />
 
       {/* ── Modeled Burden Metrics ────────────────────────────────────────── */}
-      <div style={{ marginTop: '16px' }}>
+      <div
+        style={{
+          marginTop: '14px',
+          padding: '10px 14px',
+          background: 'var(--surface-card)',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: '8px',
+        }}
+      >
         <div
           style={{
             fontSize: '9px',
@@ -64,13 +72,13 @@ export function SummaryHeader({ result }: Props) {
             letterSpacing: '0.08em',
             textTransform: 'uppercase',
             color: 'var(--text-muted)',
-            marginBottom: '7px',
-            opacity: 0.75,
+            marginBottom: '8px',
+            opacity: 0.8,
           }}
         >
           Modeled Burden Metrics
         </div>
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
           {[
             {
               label: 'Exposure Shift',
@@ -85,14 +93,16 @@ export function SummaryHeader({ result }: Props) {
               key={item.label}
               title={BURDEN_TOOLTIPS[item.label]}
               style={{
-                padding: '4px 9px',
-                background: 'var(--surface-card)',
+                padding: '3px 8px',
+                background: 'var(--surface-overlay)',
                 border: '1px solid var(--border-subtle)',
-                borderRadius: '5px',
+                borderRadius: '4px',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '6px',
+                gap: '5px',
                 cursor: 'default',
+                minWidth: '96px',
+                justifyContent: 'space-between',
               }}
             >
               <span
