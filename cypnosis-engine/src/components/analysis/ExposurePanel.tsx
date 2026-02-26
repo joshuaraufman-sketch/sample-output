@@ -252,7 +252,12 @@ function ExposureShiftComparison({ results, tierThresholds }: { results: Exposur
       {/* Single scale caption */}
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', paddingLeft: '120px', paddingRight: '62px' }}>
         <span style={{ fontSize: '9px', color: 'var(--text-muted)' }}>0%</span>
-        <span style={{ fontSize: '9px', color: 'var(--text-muted)' }}>Visual scale capped at 200%.</span>
+        <span
+          title="Visualization scale: 0–200%. Bars with values exceeding 200% are capped at the visual boundary; the true numeric value is shown in the label."
+          style={{ fontSize: '9px', color: 'var(--text-muted)', cursor: 'help' }}
+        >
+          ⓘ
+        </span>
         <span style={{ fontSize: '9px', color: 'var(--text-muted)' }}>200%</span>
       </div>
 
@@ -355,12 +360,24 @@ function ExposureCard({ result }: { result: ExposureResult }) {
 
       {/* Mechanism */}
       <div style={{ marginTop: '12px', padding: '10px 12px', background: 'var(--surface-raised)', borderRadius: '6px', borderLeft: `3px solid var(--tier-${result.severityTier})` }}>
-        <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '5px' }}>
+        <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '6px' }}>
           Mechanism
         </div>
-        <p style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-          {result.mechanismSummary}
-        </p>
+        <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          {result.mechanismSummary
+            .split(/\.\s+/)
+            .map(s => s.trim().replace(/\.$/, ''))
+            .filter(Boolean)
+            .map((sentence, i) => (
+              <li
+                key={i}
+                style={{ display: 'flex', gap: '6px', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.5 }}
+              >
+                <span aria-hidden="true" style={{ color: 'var(--text-muted)', flexShrink: 0 }}>·</span>
+                {sentence}
+              </li>
+            ))}
+        </ul>
       </div>
 
       {/* Management Consideration */}

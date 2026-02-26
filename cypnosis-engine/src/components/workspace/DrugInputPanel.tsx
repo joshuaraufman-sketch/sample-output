@@ -33,6 +33,8 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
   const [activeAutocomplete, setActiveAutocomplete] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<DrugCard[]>([]);
   const [smoking, setSmoking] = useState(false);
+  const [hepaticImpairment, setHepaticImpairment] = useState<'' | 'mild' | 'moderate' | 'severe'>('');
+  const [renalImpairment, setRenalImpairment] = useState<'' | 'mild' | 'moderate' | 'severe' | 'esrd'>('');
 
   const updateRow = (rowId: string, patch: Partial<DrugRow>) => {
     setRows(rows => rows.map(r => r.id === rowId ? { ...r, ...patch } : r));
@@ -78,6 +80,8 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
     }));
     const patientContext: PatientContext = {
       smokingStatus: smoking ? 'current' : 'never',
+      hepaticImpairment: hepaticImpairment || undefined,
+      renalImpairment: renalImpairment || undefined,
     };
     onAnalyze(inputs, patientContext);
   };
@@ -383,6 +387,67 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
             </div>
           </div>
         </label>
+
+        {/* Hepatic Impairment */}
+        <div style={{ marginTop: '10px' }}>
+          <label
+            style={{ display: 'block', fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}
+            title="Hepatic impairment reduces first-pass and intrinsic clearance at metabolic pathways. Child-Pugh severity correlates with fm reduction magnitude."
+          >
+            Hepatic Impairment
+          </label>
+          <select
+            value={hepaticImpairment}
+            onChange={e => setHepaticImpairment(e.target.value as typeof hepaticImpairment)}
+            style={{
+              width: '100%',
+              padding: '7px 8px',
+              background: 'var(--surface-card)',
+              border: '1px solid var(--border-default)',
+              borderRadius: '6px',
+              color: hepaticImpairment ? 'var(--text-primary)' : 'var(--text-muted)',
+              outline: 'none',
+              fontSize: '12px',
+              cursor: 'pointer',
+            }}
+          >
+            <option value="">None</option>
+            <option value="mild">Mild (Child-Pugh A)</option>
+            <option value="moderate">Moderate (Child-Pugh B)</option>
+            <option value="severe">Severe (Child-Pugh C)</option>
+          </select>
+        </div>
+
+        {/* Renal Impairment */}
+        <div style={{ marginTop: '8px' }}>
+          <label
+            style={{ display: 'block', fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}
+            title="Renal impairment affects clearance of renally-eliminated drugs and active metabolites. eGFR-based staging applied where renal route fm is defined."
+          >
+            Renal Impairment
+          </label>
+          <select
+            value={renalImpairment}
+            onChange={e => setRenalImpairment(e.target.value as typeof renalImpairment)}
+            style={{
+              width: '100%',
+              padding: '7px 8px',
+              background: 'var(--surface-card)',
+              border: '1px solid var(--border-default)',
+              borderRadius: '6px',
+              color: renalImpairment ? 'var(--text-primary)' : 'var(--text-muted)',
+              outline: 'none',
+              fontSize: '12px',
+              cursor: 'pointer',
+            }}
+          >
+            <option value="">None</option>
+            <option value="mild">Mild (eGFR 60–89)</option>
+            <option value="moderate">Moderate (eGFR 30–59)</option>
+            <option value="severe">Severe (eGFR 15–29)</option>
+            <option value="esrd">ESRD (&lt;15 / dialysis)</option>
+          </select>
+        </div>
       </div>
 
       {/* Analyze Button */}
@@ -419,7 +484,9 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
         {!isLoading && validRows.length >= 1 && (
           <span style={{ fontSize: '10px', fontWeight: 500, opacity: 0.75, letterSpacing: '0.01em' }}>
             {validRows.length} Drug{validRows.length !== 1 ? 's' : ''}
-            {smoking ? ' · Smoking Modifier Active' : ''}
+            {smoking ? ' · Smoking' : ''}
+            {hepaticImpairment ? ` · Hepatic ${hepaticImpairment.charAt(0).toUpperCase() + hepaticImpairment.slice(1)}` : ''}
+            {renalImpairment ? ` · Renal ${renalImpairment.toUpperCase()}` : ''}
           </span>
         )}
       </button>
