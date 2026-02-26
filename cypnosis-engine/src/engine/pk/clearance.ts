@@ -23,6 +23,7 @@ import {
 import { computeSmokingModifier, type SmokingStatus } from './intrinsicModifier';
 import type { IntrinsicActivityModifiers } from './pgx/schema';
 import { NEUTRAL_PGX } from './pgx/resolve';
+import { combineModifiers } from './combineModifiers';
 
 // ─── Interaction Multiplier Table ────────────────────────────────────────────
 // Conservative estimates (low end of clinical ranges)
@@ -227,10 +228,17 @@ export function reconstructClearance(
       inductionFactor = Math.min(...inducers.map(i => i.multiplier));
     }
 
-    // Combined pathway activity (Adj):
-    // Inhibition REDUCES clearance (÷ by inhibitionFactor for CL)
-    // Induction INCREASES clearance (× inductionFactor for CL)
-    const Adj = (pathwayActivity * inductionFactor) / inhibitionFactor;
+    // Combined pathway activity (Adj) via combineModifiers.
+    // Both inhibitionFactor and inductionFactor are AUC multipliers from
+    // PATHWAY_MULTIPLIERS; combineModifiers converts both to activity space
+    // by dividing (1/AUC), ensuring induction correctly raises Adj and
+    // inhibition correctly lowers it.
+    const Adj = combineModifiers({
+      M_pgx: pathwayActivity,  // already = M_PGx × M_smoke (activity space)
+      M_smoke: 1.0,            // smoke is folded into pathwayActivity above
+      inhibitionAUC: inhibitionFactor,
+      inductionAUC: inductionFactor,
+    });
 
     // Pathway's contribution to overall CL ratio
     const clContribution = fm * Adj;
