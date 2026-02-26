@@ -1,0 +1,95 @@
+/* CYPnosis v2 — Clinical Instrument Design System */
+
+:root {
+  /* Surface Layers */
+  --surface-base:    #0d1117;
+  --surface-raised:  #161b22;
+  --surface-card:    #1c2128;
+  --surface-overlay: #21262d;
+
+  /* Border */
+  --border-subtle:   #21262d;
+  --border-default:  #30363d;
+  --border-strong:   #3d444d;
+
+  /* Text */
+  --text-primary:    #e6edf3;
+  --text-secondary:  #8b949e;
+  --text-muted:      #6e7681;
+  --text-inverse:    #0d1117;
+
+  /* Accent — single clinical teal/blue */
+  --accent:         #58a6ff;
+  --accent-dim:     #1f6feb;
+  --accent-glow:    rgba(88, 166, 255, 0.12);
+
+  /* Severity Tier Colors */
+  --tier-minimal:   #6e7681;
+  --tier-mild:      #388bfd;
+  --tier-moderate:  #d29922;
+  --tier-high:      #f85149;
+  --tier-critical:  #ff7b72;
+
+  --tier-minimal-bg:   rgba(110, 118, 129, 0.08);
+  --tier-mild-bg:      rgba(56, 139, 253, 0.10);
+  --tier-moderate-bg:  rgba(210, 153, 34, 0.12);
+  --tier-high-bg:      rgba(248, 81, 73, 0.10);
+  --tier-critical-bg:  rgba(255, 123, 114, 0.12);
+
+  --tier-minimal-border:   #30363d;
+  --tier-mild-border:      #1f6feb;
+  --tier-moderate-border:  #9e6a03;
+  --tier-high-border:      #b91c1c;
+  --tier-critical-border:  #ff7b72;
+
+  /* Font */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', 'Consolas', 'Courier New', monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--surface-base);
+  color: var(--text-primary);
+  line-height: 1.5;
+  min-height: 100vh;
+  font-variant-numeric: tabular-nums;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Reset */
+button { cursor: pointer; font-family: inherit; font-size: inherit; }
+input, select, textarea { font-family: inherit; font-size: inherit; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* Focus */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { background: rgba(88, 166, 255, 0.2); }
+
+/* Settings panel slide-in animation */
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
