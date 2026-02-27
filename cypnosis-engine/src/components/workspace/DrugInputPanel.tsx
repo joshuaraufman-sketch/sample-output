@@ -22,6 +22,7 @@ import type { DrugCard } from '../../data/schema';
 import { CollapsibleSection } from '../shared/CollapsibleSection';
 import { ConfirmModal } from './ConfirmModal';
 import { SavePresetModal } from './SavePresetModal';
+import { BulkPasteImport, type BulkDrugRow } from './BulkPasteImport';
 import {
   loadPresets,
   upsertPreset,
@@ -260,6 +261,34 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
   const removeRow = (rowId: string) => {
     if (rows.length > 1) setRows(r => r.filter(row => row.id !== rowId));
   };
+
+  /**
+   * Bulk-add rows from BulkPasteImport.
+   * Produces DrugRow objects identical in structure to manual entry.
+   * Respects the 10-row cap; empty placeholder rows are replaced first.
+   */
+  const handleAddBulkRows = useCallback((bulkRows: BulkDrugRow[]) => {
+    setRows(current => {
+      // Replace empty placeholder rows before appending new ones
+      const nonEmpty = current.filter(r => r.drugId !== null || r.drugName.trim() !== '');
+      const combined = [...nonEmpty];
+
+      for (const bulk of bulkRows) {
+        if (combined.length >= 10) break;
+        combined.push({
+          id: Math.random().toString(36).slice(2),
+          drugName: bulk.drugName,
+          drugId: bulk.drugId,
+          resolvedCard: bulk.resolvedCard,
+          dose: bulk.dose,
+          unit: bulk.unit,
+        });
+      }
+
+      return combined.length > 0 ? combined : [createRow()];
+    });
+    showToast(`${Math.min(bulkRows.length, 10)} medication${bulkRows.length !== 1 ? 's' : ''} added from paste`);
+  }, [showToast]);
 
   // ── Derived values ─────────────────────────────────────────────────────────
 
@@ -582,6 +611,12 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
               </div>
             )}
           </div>
+
+          {/* ── Bulk Paste Import ──────────────────────────────────────────── */}
+          <BulkPasteImport
+            onAddRows={handleAddBulkRows}
+            currentRowCount={rows.filter(r => r.drugId !== null || r.drugName.trim() !== '').length}
+          />
 
           {/* ── Drug rows ──────────────────────────────────────────────────── */}
           <div
