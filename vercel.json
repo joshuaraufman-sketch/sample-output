@@ -1,6 +1,0 @@
-{
-  "buildCommand": "cd cypnosis-engine && npm install && npm run build",
-  "outputDirectory": "cypnosis-engine/dist",
-  "installCommand": "echo skip",
-  "framework": null
-}
