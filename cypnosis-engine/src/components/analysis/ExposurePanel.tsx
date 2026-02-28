@@ -460,6 +460,49 @@ function ExposureCard({ result }: { result: ExposureResult }) {
         </div>
       )}
 
+      {/* Phenoconversion alerts */}
+      {result.phenoconversionAlerts && result.phenoconversionAlerts.length > 0 && (
+        <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          {result.phenoconversionAlerts.map((alert, i) => (
+            <div
+              key={i}
+              style={{
+                padding: '10px 12px',
+                background: 'rgba(248, 81, 73, 0.07)',
+                border: '1px solid rgba(248, 81, 73, 0.28)',
+                borderRadius: '6px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '5px' }}>
+                <span style={{
+                  fontSize: '10px',
+                  fontWeight: 700,
+                  color: 'var(--tier-high)',
+                  letterSpacing: '0.05em',
+                  textTransform: 'uppercase',
+                }}>
+                  Phenoconversion Alert
+                </span>
+                <span style={{
+                  fontSize: '9px',
+                  fontFamily: 'var(--font-mono)',
+                  color: 'var(--tier-high)',
+                  background: 'rgba(248, 81, 73, 0.1)',
+                  border: '1px solid rgba(248, 81, 73, 0.2)',
+                  borderRadius: '3px',
+                  padding: '1px 5px',
+                }}>
+                  {alert.pathway}
+                </span>
+              </div>
+              <p style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.55, margin: 0 }}>
+                {alert.mechanismNote}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Smoking intrinsic modifier */}
       {result.smokingModifier && result.smokingModifier.affectedPathways.length > 0 && (
         <div style={{ marginTop: '10px', padding: '8px 12px', background: 'rgba(210, 153, 34, 0.07)', border: '1px solid rgba(210, 153, 34, 0.22)', borderRadius: '6px', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
