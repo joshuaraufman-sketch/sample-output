@@ -7,6 +7,7 @@ import { ENGINE_TIER_TO_EXPOSURE_TIER, EXPOSURE_TIER_STYLES } from '../charts/ti
 import { maxSeverity } from '../../engine/pk/severity';
 import { type DrugResult } from '../../utils/computeDefaultExpansion';
 import { DrugImpactSection } from '../results/DrugImpactSection';
+import { DoseComparisonExport, type DoseComparisonEntry } from '../results/DoseComparisonExport';
 import { useSettings } from '../../context/SettingsContext';
 import { classifyDisplayTier } from '../../utils/defaultSettings';
 import type { InterpretationVerbosity, TierThresholds } from '../../utils/defaultSettings';
@@ -158,6 +159,22 @@ function mapToDrugResults(
       managementConsideration,
     };
   });
+}
+
+// ── Map ExposureResult[] → DoseComparisonEntry[] ─────────────────────────────
+// Only includes drugs where the user entered a dose AND a dose-equivalent was computed.
+// Does not recompute any values — formats already-calculated engine output only.
+
+function mapToDoseComparisonEntries(results: ExposureResult[]): DoseComparisonEntry[] {
+  return results
+    .filter(r => r.inputDose !== undefined && r.adjustedDoseEquivalent !== undefined)
+    .map(r => ({
+      name: r.displayName,
+      prescribedDose: r.inputDose!,
+      exposureEquivalentDose: r.adjustedDoseEquivalent!,
+      aucRatio: r.aucRatio,
+      percentChange: r.exposureChangePct,
+    }));
 }
 
 // ── Block 3: Exposure Shift Comparison ───────────────────────────────────────
@@ -504,6 +521,7 @@ export function ExposurePanel({ results }: Props) {
   );
 
   const drugResults = mapToDrugResults(results, displayNameById, settings.tierThresholds);
+  const doseComparisonEntries = mapToDoseComparisonEntries(results);
 
   // Stable key per result set — changes on new computation, stable during user toggles
   const computationKey = results
@@ -548,6 +566,11 @@ export function ExposurePanel({ results }: Props) {
           computationKey={computationKey}
           expansionPreference={settings.defaultCardExpansion}
         />
+
+        {/* Dose Comparison for Chart Documentation — export utility, UI layer only */}
+        {doseComparisonEntries.length > 0 && (
+          <DoseComparisonExport entries={doseComparisonEntries} />
+        )}
 
         {/* Block 5: Exposure Shift Interpretation */}
         <ExposureShiftInterpretation tier={overallTier} verbosity={settings.interpretationVerbosity} />
