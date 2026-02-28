@@ -51,7 +51,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
           ...parsed,
           // Deep-merge nested objects so partial stored data is safe
           tierThresholds: { ...DEFAULT_SETTINGS.tierThresholds, ...(parsed.tierThresholds ?? {}) },
-          exportOptions:  { ...DEFAULT_SETTINGS.exportOptions,  ...(parsed.exportOptions  ?? {}) },
         };
       }
     } catch {
