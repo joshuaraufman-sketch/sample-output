@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { DrugInput, AnalysisResult, PatientContext } from './engine/types';
-import { runAnalysis, ENGINE_VERSION } from './engine/index';
-import { DRUG_REGISTRY, DRUG_COUNT } from './data/drugs/index';
+import { runAnalysis } from './engine/index';
+import { DRUG_REGISTRY } from './data/drugs/index';
 import { DrugInputPanel } from './components/workspace/DrugInputPanel';
 import { ExposurePanel } from './components/analysis/ExposurePanel';
 import { ComplexityPanel } from './components/analysis/ComplexityPanel';
@@ -9,11 +9,11 @@ import { STRiCPanel } from './components/analysis/STRiCPanel';
 import { QTPanel } from './components/analysis/QTPanel';
 import { ACBPanel } from './components/analysis/ACBPanel';
 import { SummaryHeader } from './components/analysis/SummaryHeader';
-import { SettingsProvider, useSettings } from './context/SettingsContext';
+import { SettingsProvider } from './context/SettingsContext';
 import { SettingsPanel } from './components/settings/SettingsPanel';
+import { TopBar, TOPBAR_HEIGHT } from './components/layout/TopBar/TopBar';
 
 function AppInner() {
-  const { openPanel } = useSettings();
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -41,101 +41,12 @@ function AppInner() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       {/* Top bar */}
-      <header style={{
-        background: 'var(--surface-raised)',
-        borderBottom: '1px solid var(--border-default)',
-        padding: '0 24px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        height: '48px',
-        flexShrink: 0,
-        position: 'sticky',
-        top: 0,
-        zIndex: 50,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <span style={{
-              fontSize: '16px',
-              fontWeight: 800,
-              letterSpacing: '-0.03em',
-              color: 'var(--text-primary)',
-              fontFamily: 'var(--font-mono)',
-            }}>
-              CYPnosis
-            </span>
-            <span style={{
-              fontSize: '10px',
-              fontWeight: 600,
-              color: 'var(--accent)',
-              background: 'var(--accent-glow)',
-              padding: '1px 6px',
-              borderRadius: '3px',
-              border: '1px solid rgba(88,166,255,0.2)',
-              fontFamily: 'var(--font-mono)',
-            }}>
-              v2
-            </span>
-          </div>
-          <span style={{ fontSize: '11px', color: 'var(--text-muted)', borderLeft: '1px solid var(--border-default)', paddingLeft: '12px' }}>
-            Mechanism-Based PK/PD Modeling Engine
-          </span>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          {/* Monte Carlo toggle */}
-          <label
-            style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '11px', color: 'var(--text-muted)' }}
-            title="Monte Carlo simulation: runs 500 iterations sampling parameter uncertainty (fm, inhibition strength, PGx) to produce a P5–P95 AUC confidence interval per drug. Increases computation time."
-          >
-            <input
-              type="checkbox"
-              checked={monteCarlo}
-              onChange={e => setMonteCarlo(e.target.checked)}
-              style={{ cursor: 'pointer', accentColor: 'var(--accent)' }}
-            />
-            Monte Carlo
-          </label>
-
-          <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', color: 'var(--border-strong)' }}>
-            Engine {ENGINE_VERSION}
-          </span>
-          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-            {DRUG_COUNT} drugs
-          </span>
-
-          {/* Settings button */}
-          <button
-            onClick={openPanel}
-            aria-label="Open settings"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '5px',
-              padding: '5px 10px',
-              background: 'var(--surface-overlay)',
-              border: '1px solid var(--border-default)',
-              borderRadius: '6px',
-              color: 'var(--text-muted)',
-              fontSize: '11px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              transition: 'border-color 0.15s, color 0.15s',
-            }}
-            onMouseEnter={e => {
-              (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border-strong)';
-              (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-secondary)';
-            }}
-            onMouseLeave={e => {
-              (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border-default)';
-              (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-muted)';
-            }}
-          >
-            ⚙ Settings
-          </button>
-        </div>
-      </header>
+      <TopBar
+        monteCarlo={monteCarlo}
+        onToggleMonteCarlo={() => setMonteCarlo(v => !v)}
+        isLoading={isLoading}
+        hasResult={result !== null}
+      />
 
       {/* Main layout */}
       <div style={{
@@ -150,8 +61,8 @@ function AppInner() {
           overflowY: 'auto',
           background: 'var(--surface-raised)',
           position: 'sticky',
-          top: '48px',
-          height: 'calc(100vh - 48px)',
+          top: `${TOPBAR_HEIGHT}px`,
+          height: `calc(100vh - ${TOPBAR_HEIGHT}px)`,
         }}>
           <DrugInputPanel onAnalyze={handleAnalyze} isLoading={isLoading} />
         </aside>
