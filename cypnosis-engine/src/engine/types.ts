@@ -241,6 +241,9 @@ export interface ExposureResult {
 
   // Monte Carlo (if run)
   monteCarlo?: MonteCarloResult;
+
+  // Phenoconversion alerts (populated when PGx is enabled and conditions are met)
+  phenoconversionAlerts?: PhenoconversionAlert[];
 }
 
 // ─── Severity Tiers ──────────────────────────────────────────────────────────
@@ -371,10 +374,39 @@ export interface AnalysisResult {
   warnings: string[];
 }
 
+// ─── PGx Phenoconversion Alert ───────────────────────────────────────────────
+
+/**
+ * Emitted when a patient's genotypic reduced-function phenotype (PM or IM)
+ * is further suppressed by a co-prescribed strong pharmacologic inhibitor,
+ * converting the functional phenotype to Poor Metabolizer.
+ *
+ * Mechanism-based structural observation — no outcome prediction claims.
+ */
+export interface PhenoconversionAlert {
+  victimId: string;
+  victimDisplayName: string;
+  pathway: CYPIsoform;
+  genotypicPhenotype: PGxPhenotype;
+  functionalPhenotype: 'poor_metabolizer';
+  perpetratorId: string;
+  perpetratorDisplayName: string;
+  perpetratorStrength: InteractionStrength;
+  mechanismNote: string;
+}
+
 // ─── Patient Context ─────────────────────────────────────────────────────────
 
 export interface PatientContext {
   pgxProfile?: PGxProfile;
+  /** When false, PGx profile is collected but not applied to the model. */
+  pgxEnabled?: boolean;
+  /**
+   * ABCB1 (P-glycoprotein) functional phenotype.
+   * Affects CNS penetration proxy ONLY — does NOT alter hepatic clearance.
+   * Never enters IntrinsicActivityModifiers or CL reconstruction math.
+   */
+  abcb1Phenotype?: 'normal' | 'reduced' | 'increased';
   renalImpairment?: 'mild' | 'moderate' | 'severe' | 'esrd';
   hepaticImpairment?: 'mild' | 'moderate' | 'severe';
   ageCategory?: 'pediatric' | 'adult' | 'elderly';

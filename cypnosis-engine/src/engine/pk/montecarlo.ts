@@ -15,6 +15,8 @@ import type {
 import { reconstructClearance } from './clearance';
 import { clampAUCRatio } from '../validators/guards';
 import type { SmokingStatus } from './intrinsicModifier';
+import type { IntrinsicActivityModifiers } from './pgx/schema';
+import { NEUTRAL_PGX } from './pgx/resolve';
 
 export interface MonteCarloConfig {
   iterations?: number;           // Default: 1000
@@ -77,12 +79,17 @@ function perturbDrug(drug: DrugCard, fmCV: number, rng: () => number): DrugCard 
 
 /**
  * Run Monte Carlo simulation for a single victim drug.
+ *
+ * PGx modifiers are held constant across iterations (deterministic phenotype
+ * assignments cannot be perturbed — they are patient-specific fixed inputs).
+ * Only fm and inhibition strength are sampled with variability.
  */
 export function runMonteCarlo(
   victim: DrugCard,
   perpetrators: DrugCard[],
   config: MonteCarloConfig = {},
-  smokingStatus: SmokingStatus = 'never'
+  smokingStatus: SmokingStatus = 'never',
+  resolvedPGx: IntrinsicActivityModifiers = NEUTRAL_PGX
 ): MonteCarloResult {
   const {
     iterations = 1000,
@@ -108,7 +115,8 @@ export function runMonteCarlo(
       const { aucRatio } = reconstructClearance(
         perturbedVictim,
         perturbedPerpetrators,
-        smokingStatus
+        smokingStatus,
+        resolvedPGx
       );
 
       const capped = clampAUCRatio(victim.id, aucRatio, victim.plausibilityCap ?? 10.0);
