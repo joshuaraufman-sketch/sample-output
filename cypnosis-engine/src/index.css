@@ -88,6 +88,50 @@ a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 ::selection { background: rgba(88, 166, 255, 0.2); }
 
+/* ── Light theme overrides ───────────────────────────────────────────────────
+   Applied when SettingsContext sets data-theme="light" on <html>.
+   All density vars and font vars are inherited from :root unchanged.
+   Severity tier colours are adjusted for light-background contrast.
+─────────────────────────────────────────────────────────────────────────── */
+[data-theme="light"] {
+  --surface-base:    #f6f8fa;
+  --surface-raised:  #ffffff;
+  --surface-card:    #ffffff;
+  --surface-overlay: #f6f8fa;
+
+  --border-subtle:   #d0d7de;
+  --border-default:  #d0d7de;
+  --border-strong:   #8c959f;
+
+  --text-primary:    #1f2328;
+  --text-secondary:  #57606a;
+  --text-muted:      #8c959f;
+  --text-inverse:    #ffffff;
+
+  --accent:         #0969da;
+  --accent-dim:     #0550ae;
+  --accent-glow:    rgba(9, 105, 218, 0.10);
+
+  /* Severity tier colours — darkened for light-background legibility */
+  --tier-minimal:   #57606a;
+  --tier-mild:      #0550ae;
+  --tier-moderate:  #9a6700;
+  --tier-high:      #cf222e;
+  --tier-critical:  #a40e26;
+
+  --tier-minimal-bg:   rgba(87, 96, 106, 0.08);
+  --tier-mild-bg:      rgba(5, 80, 174, 0.08);
+  --tier-moderate-bg:  rgba(154, 103, 0, 0.08);
+  --tier-high-bg:      rgba(207, 34, 46, 0.08);
+  --tier-critical-bg:  rgba(164, 14, 38, 0.10);
+
+  --tier-minimal-border:   #d0d7de;
+  --tier-mild-border:      #0550ae;
+  --tier-moderate-border:  #9a6700;
+  --tier-high-border:      #cf222e;
+  --tier-critical-border:  #a40e26;
+}
+
 /* Settings panel slide-in animation */
 @keyframes slideInRight {
   from { transform: translateX(100%); opacity: 0; }

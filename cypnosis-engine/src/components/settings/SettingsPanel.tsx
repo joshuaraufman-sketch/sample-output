@@ -14,7 +14,7 @@
  *   - Backdrop click closes the panel.
  */
 
-import { useState, useEffect, useRef, type ChangeEvent } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSettings } from '../../context/SettingsContext';
 import { SettingsSection } from './SettingsSection';
 import {
@@ -149,42 +149,6 @@ function RadioGroup<T extends string>({
   );
 }
 
-function CheckboxRow({
-  id,
-  label,
-  checked,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  return (
-    <label
-      htmlFor={id}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-        padding: '6px 2px',
-        cursor: 'pointer',
-        fontSize: '12px',
-        color: 'var(--text-secondary)',
-      }}
-    >
-      <input
-        id={id}
-        type="checkbox"
-        checked={checked}
-        onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(e.target.checked)}
-        style={{ accentColor: 'var(--accent)', width: '14px', height: '14px', flexShrink: 0 }}
-      />
-      {label}
-    </label>
-  );
-}
-
 // ── Verbosity preview text ────────────────────────────────────────────────────
 
 const VERBOSITY_PREVIEW: Record<InterpretationVerbosity, string> = {
@@ -265,13 +229,6 @@ export function SettingsPanel() {
     const next = { ...draft.tierThresholds, [key]: value };
     setDraft(prev => ({ ...prev, tierThresholds: next }));
     setThresholdError(validateThresholds(next));
-  }
-
-  function handleExportChange(key: keyof Settings['exportOptions'], val: boolean) {
-    setDraft(prev => ({
-      ...prev,
-      exportOptions: { ...prev.exportOptions, [key]: val },
-    }));
   }
 
   // ── Actions ──────────────────────────────────────────────────────────────
@@ -533,35 +490,6 @@ export function SettingsPanel() {
                 },
               ]}
             />
-          </SettingsSection>
-
-          {/* ─ Export ────────────────────────────────────────────────── */}
-          <SettingsSection title="Export Content">
-            <p style={{ fontSize: '11px', color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: '12px' }}>
-              Select sections to include in PDF and structured exports.
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              {(
-                [
-                  { key: 'includeSummary'         as const, label: 'Exposure Shift Summary'        },
-                  { key: 'includeVisualization'    as const, label: 'Exposure Visualization'        },
-                  { key: 'includeComparison'       as const, label: 'Exposure Shift Comparison'     },
-                  { key: 'includeMedicationTable'  as const, label: 'Medication-Level Exposure Table' },
-                  { key: 'includeDrugImpactCards'  as const, label: 'Drug-Level Impact Cards'        },
-                  { key: 'includeInterpretation'   as const, label: 'Exposure Shift Interpretation'  },
-                  { key: 'includeModelDetails'     as const, label: 'Mechanism & Modeling Details'   },
-                  { key: 'includeAuditLog'         as const, label: 'Audit Log'                     },
-                ] satisfies { key: keyof Settings['exportOptions']; label: string }[]
-              ).map(({ key, label }) => (
-                <CheckboxRow
-                  key={key}
-                  id={`export-${key}`}
-                  label={label}
-                  checked={draft.exportOptions[key]}
-                  onChange={v => handleExportChange(key, v)}
-                />
-              ))}
-            </div>
           </SettingsSection>
 
         </div>
