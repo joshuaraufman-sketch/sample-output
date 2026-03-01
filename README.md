@@ -9,6 +9,22 @@
   fm-based clearance reconstruction · PGx · Smoking induction · Monte Carlo
 </p>
 
+<p align="center">
+  <a href="https://cy-pnosis-v2-o9y5-5o97fbkky-josh-raufmans-projects.vercel.app/">
+    <img src="https://img.shields.io/badge/Live%20App-Open%20CYPnosis-4f46e5?style=for-the-badge&logo=vercel&logoColor=white" alt="Live App" />
+  </a>
+</p>
+
+---
+
+## Live Deployment
+
+**[https://cy-pnosis-v2-o9y5-5o97fbkky-josh-raufmans-projects.vercel.app/](https://cy-pnosis-v2-o9y5-5o97fbkky-josh-raufmans-projects.vercel.app/)**
+
+This is the canonical, current production deployment of CYPnosis v2 hosted on Vercel.
+Engine version 2.1.0 — includes DDI modeling, PGx v2, smoking induction, Monte Carlo,
+Dose Comparison export, and all settings controls.
+
 ---
 
 ## Overview
@@ -120,6 +136,8 @@ See [`cypnosis-engine/CHANGELOG.md`](cypnosis-engine/CHANGELOG.md).
 
 ## Deployment
 
-The application is configured for Vercel deployment. Vercel uses
-`cypnosis-engine/` as the root directory with the settings in
-[`cypnosis-engine/vercel.json`](cypnosis-engine/vercel.json).
+**Live URL:** https://cy-pnosis-v2-o9y5-5o97fbkky-josh-raufmans-projects.vercel.app/
+
+The application is deployed to Vercel. Vercel uses `cypnosis-engine/` as the root
+directory with build settings in [`cypnosis-engine/vercel.json`](cypnosis-engine/vercel.json).
+Production builds run on every push to `main`.
