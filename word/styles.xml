@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:style w:type="paragraph" w:default="1" w:styleId="Normal">
+    <w:name w:val="Normal"/>
+    <w:qFormat/>
+    <w:rPr>
+      <w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>
+      <w:sz w:val="20"/>
+    </w:rPr>
+    <w:pPr>
+      <w:spacing w:after="120" w:line="288" w:lineRule="auto"/>
+    </w:pPr>
+  </w:style>
+
+  <w:style w:type="paragraph" w:styleId="CYPBody">
+    <w:name w:val="CYP Body"/>
+    <w:basedOn w:val="Normal"/>
+    <w:qFormat/>
+    <w:pPr>
+      <w:spacing w:after="120" w:line="288" w:lineRule="auto"/>
+      <w:widowControl/>
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:ascii="Inter" w:hAnsi="Inter"/>
+      <w:sz w:val="20"/>
+      <w:color w:val="000000"/>
+    </w:rPr>
+  </w:style>
+
+  <w:style w:type="paragraph" w:styleId="CYPSectionHeader">
+    <w:name w:val="CYP Section Header"/>
+    <w:basedOn w:val="Normal"/>
+    <w:qFormat/>
+    <w:pPr>
+      <w:spacing w:before="240" w:after="120"/>
+      <w:keepNext/>
+      <w:outlineLvl w:val="0"/>
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:ascii="Inter" w:hAnsi="Inter"/>
+      <w:b/>
+      <w:sz w:val="22"/>
+      <w:caps/>
+      <w:spacing w:val="20"/>
+      <w:color w:val="000000"/>
+    </w:rPr>
+  </w:style>
+
+  <w:style w:type="paragraph" w:styleId="CYPHeaderDivision">
+    <w:name w:val="CYP Header Division"/>
+    <w:basedOn w:val="Normal"/>
+    <w:qFormat/>
+    <w:pPr>
+      <w:spacing w:after="40"/>
+      <w:keepNext/>
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:ascii="Inter" w:hAnsi="Inter"/>
+      <w:b/>
+      <w:sz w:val="24"/>
+      <w:color w:val="000000"/>
+    </w:rPr>
+  </w:style>
+
+  <w:style w:type="paragraph" w:styleId="CYPHeaderSubtitle">
+    <w:name w:val="CYP Header Subtitle"/>
+    <w:basedOn w:val="Normal"/>
+    <w:qFormat/>
+    <w:pPr>
+      <w:spacing w:after="80"/>
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:ascii="Inter" w:hAnsi="Inter"/>
+      <w:sz w:val="19"/>
+      <w:spacing w:val="8"/>
+      <w:color w:val="000000"/>
+    </w:rPr>
+  </w:style>
+
+  <w:style w:type="paragraph" w:styleId="CYPFooter">
+    <w:name w:val="CYP Footer"/>
+    <w:basedOn w:val="Normal"/>
+    <w:qFormat/>
+    <w:pPr>
+      <w:spacing w:after="0" w:line="240" w:lineRule="auto"/>
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:ascii="Inter" w:hAnsi="Inter"/>
+      <w:sz w:val="16"/>
+      <w:color w:val="000000"/>
+    </w:rPr>
+  </w:style>
+
+  <w:style w:type="paragraph" w:styleId="CYPMono">
+    <w:name w:val="CYP Mono"/>
+    <w:basedOn w:val="Normal"/>
+    <w:qFormat/>
+    <w:pPr>
+      <w:spacing w:after="80" w:line="240" w:lineRule="auto"/>
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/>
+      <w:sz w:val="19"/>
+      <w:color w:val="000000"/>
+    </w:rPr>
+  </w:style>
+
+  <w:style w:type="paragraph" w:styleId="CYPTableText">
+    <w:name w:val="CYP Table Text"/>
+    <w:basedOn w:val="Normal"/>
+    <w:qFormat/>
+    <w:pPr>
+      <w:spacing w:after="0" w:line="240" w:lineRule="auto"/>
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:ascii="Inter" w:hAnsi="Inter"/>
+      <w:sz w:val="19"/>
+      <w:color w:val="000000"/>
+    </w:rPr>
+  </w:style>
+</w:styles>
