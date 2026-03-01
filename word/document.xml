@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+            xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <w:body>
+    <w:p>
+      <w:pPr><w:pStyle w:val="CYPSectionHeader"/></w:pPr>
+      <w:r><w:t>CYPnosis</w:t></w:r>
+    </w:p>
+    <w:p>
+      <w:pPr><w:pStyle w:val="CYPBody"/></w:pPr>
+      <w:r><w:t>Mechanism-Based PK/PD Modeling Report</w:t></w:r>
+    </w:p>
+
+    <w:p><w:r><w:br/></w:r></w:p>
+
+    <w:p>
+      <w:pPr><w:pStyle w:val="CYPSectionHeader"/></w:pPr>
+      <w:r><w:t>REGIMEN MODELED</w:t></w:r>
+    </w:p>
+    <w:p><w:pPr><w:pStyle w:val="CYPBody"/></w:pPr>
+      <w:r><w:t>Clozapine 300 mg</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Fluvoxamine 100 mg</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Carbamazepine 600 mg</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Omeprazole 20 mg</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Phenytoin 300 mg</w:t></w:r><w:r><w:br/></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Patient Modifiers: None</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>PGx Modifiers: None</w:t></w:r>
+    </w:p>
+
+    <w:p>
+      <w:pPr><w:pStyle w:val="CYPSectionHeader"/></w:pPr>
+      <w:r><w:t>PRIMARY REGIMEN EXPOSURE SUMMARY</w:t></w:r>
+    </w:p>
+    <w:p><w:pPr><w:pStyle w:val="CYPBody"/></w:pPr>
+      <w:r><w:b/><w:t>Maximum Modeled Exposure:</w:t></w:r><w:r><w:t xml:space="preserve"> 420% of Baseline</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:b/><w:t>Primary Exposure Tier:</w:t></w:r><w:r><w:t xml:space="preserve"> HIGH</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:b/><w:t>Interaction Complexity Index:</w:t></w:r><w:r><w:t xml:space="preserve"> 74 / 100 (HIGH)</w:t></w:r>
+    </w:p>
+    <w:p><w:pPr><w:pStyle w:val="CYPBody"/></w:pPr>
+      <w:r><w:b/><w:t>Clinical Interpretation:</w:t></w:r>
+      <w:r><w:t xml:space="preserve"> Modeled steady-state exposure demonstrates marked amplification primarily driven by CYP1A2 inhibition and nonlinear pharmacokinetic stacking effects.</w:t></w:r>
+    </w:p>
+
+    <w:p>
+      <w:pPr><w:pStyle w:val="CYPSectionHeader"/></w:pPr>
+      <w:r><w:t>MEDICATION-LEVEL EXPOSURE SUMMARY</w:t></w:r>
+    </w:p>
+
+    <w:tbl>
+      <w:tblPr>
+        <w:tblW w:w="0" w:type="auto"/>
+        <w:tblBorders>
+          <w:top w:val="single" w:sz="4" w:color="D9D9D9"/>
+          <w:left w:val="single" w:sz="4" w:color="D9D9D9"/>
+          <w:bottom w:val="single" w:sz="4" w:color="D9D9D9"/>
+          <w:right w:val="single" w:sz="4" w:color="D9D9D9"/>
+          <w:insideH w:val="single" w:sz="4" w:color="D9D9D9"/>
+          <w:insideV w:val="single" w:sz="4" w:color="D9D9D9"/>
+        </w:tblBorders>
+      </w:tblPr>
+      <w:tr>
+        <w:tc><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="F4F4F4"/></w:tcPr><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:b/><w:t>Medication</w:t></w:r></w:p></w:tc>
+        <w:tc><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="F4F4F4"/></w:tcPr><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:b/><w:t>Prescribed</w:t></w:r></w:p></w:tc>
+        <w:tc><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="F4F4F4"/></w:tcPr><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:b/><w:t>AUC Ratio</w:t></w:r></w:p></w:tc>
+        <w:tc><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="F4F4F4"/></w:tcPr><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:b/><w:t>Exposure-Equivalent</w:t></w:r></w:p></w:tc>
+        <w:tc><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="F4F4F4"/></w:tcPr><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:b/><w:t>% Change</w:t></w:r></w:p></w:tc>
+        <w:tc><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="F4F4F4"/></w:tcPr><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:b/><w:t>Tier</w:t></w:r></w:p></w:tc>
+      </w:tr>
+      <w:tr>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>Clozapine</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>300 mg</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>4.20</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>≈ 1260 mg</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>+320%</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>HIGH</w:t></w:r></w:p></w:tc>
+      </w:tr>
+      <w:tr>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>Phenytoin*</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>300 mg</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>2.20</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>≈ 660 mg</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>+120%</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>MOD–HIGH</w:t></w:r></w:p></w:tc>
+      </w:tr>
+      <w:tr>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>Omeprazole</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>20 mg</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>1.60</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>≈ 32 mg</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>+60%</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>MODERATE</w:t></w:r></w:p></w:tc>
+      </w:tr>
+      <w:tr>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>Fluvoxamine</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>100 mg</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>1.35</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>≈ 135 mg</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>+35%</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>MILD–MOD</w:t></w:r></w:p></w:tc>
+      </w:tr>
+      <w:tr>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>Carbamazepine</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>600 mg</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>0.70</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>≈ 420 mg</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>−30%</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:pPr><w:pStyle w:val="CYPTableText"/></w:pPr><w:r><w:t>MODERATE</w:t></w:r></w:p></w:tc>
+      </w:tr>
+    </w:tbl>
+
+    <w:p><w:pPr><w:pStyle w:val="CYPBody"/></w:pPr>
+      <w:r><w:t>*Nonlinear PK modeling applied.</w:t></w:r>
+    </w:p>
+
+    <w:p><w:pPr><w:pStyle w:val="CYPSectionHeader"/></w:pPr><w:r><w:t>INTERACTION COMPLEXITY STRUCTURE</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="CYPBody"/></w:pPr>
+      <w:r><w:t>Meaningful interaction edges: 9</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Unique metabolic pathways engaged: 4</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Maximum stacking depth: 3 perpetrators</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Induction–inhibition conflicts: 2</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>High-fm victims: 2</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Nonlinear PK flags: 1</w:t></w:r><w:r><w:br/></w:r><w:r><w:br/></w:r>
+      <w:r><w:b/><w:t>Overall Structural Tier:</w:t></w:r><w:r><w:t xml:space="preserve"> HIGH</w:t></w:r>
+    </w:p>
+
+    <w:p><w:pPr><w:pStyle w:val="CYPSectionHeader"/></w:pPr><w:r><w:t>PARAMETER SENSITIVITY ANALYSIS</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="CYPBody"/></w:pPr>
+      <w:r><w:b/><w:t>High Leverage Drivers:</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>• CYP1A2 — dominant clozapine amplification pathway</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>• Capacity-limited clearance (Phenytoin)</w:t></w:r><w:r><w:br/></w:r><w:r><w:br/></w:r>
+      <w:r><w:b/><w:t>Moderate Leverage:</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>• CYP3A4</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>• CYP2C19</w:t></w:r><w:r><w:br/></w:r><w:r><w:br/></w:r>
+      <w:r><w:b/><w:t>Low Leverage:</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>• Minor secondary pathways (&lt;10% fractional clearance)</w:t></w:r>
+    </w:p>
+
+    <w:p><w:pPr><w:pStyle w:val="CYPSectionHeader"/></w:pPr><w:r><w:t>SAFETY BURDEN SUMMARY</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="CYPBody"/></w:pPr>
+      <w:r><w:t>Serotonin Toxicity Model Score: 22 (Mild)</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Primary contributor: Fluvoxamine</w:t></w:r><w:r><w:br/></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>QT Prolongation Potential: Mild</w:t></w:r><w:r><w:br/></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Cumulative Anticholinergic Load: Moderate</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Primary contributor: Clozapine</w:t></w:r>
+    </w:p>
+
+    <w:p><w:pPr><w:pStyle w:val="CYPSectionHeader"/></w:pPr><w:r><w:t>CHART DOCUMENTATION COPY</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="CYPBody"/></w:pPr>
+      <w:r><w:t>Exposure-Equivalent Dose (PK-Modeled):</w:t></w:r><w:r><w:br/></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Clozapine 300 mg ≈ 1260 mg (+320%)</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Phenytoin 300 mg ≈ 660 mg (+120%)</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Omeprazole 20 mg ≈ 32 mg (+60%)</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Fluvoxamine 100 mg ≈ 135 mg (+35%)</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Carbamazepine 600 mg ≈ 420 mg (−30%)</w:t></w:r><w:r><w:br/></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>High interaction complexity with multi-pathway stacking and nonlinear pharmacokinetic contribution.</w:t></w:r>
+    </w:p>
+
+    <w:p><w:pPr><w:pStyle w:val="CYPSectionHeader"/></w:pPr><w:r><w:t>MODELING BASIS (ABBREVIATED)</w:t></w:r></w:p>
+
+    <w:p><w:pPr><w:pStyle w:val="CYPMono"/></w:pPr>
+      <w:r><w:t>CL_ratio = fm_other + Σ (fm_k × Adj_k)</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>AUC_ratio ≈ 1 / CL_ratio</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Exposure-Equivalent Dose = Prescribed Dose × AUC_ratio</w:t></w:r>
+    </w:p>
+
+    <w:p><w:pPr><w:pStyle w:val="CYPBody"/></w:pPr>
+      <w:r><w:t>Clearance strictly positive.</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Stacking bounded within physiologic plausibility limits.</w:t></w:r><w:r><w:br/></w:r>
+      <w:r><w:t>Deterministic path verified without discontinuity.</w:t></w:r>
+    </w:p>
+
+    <w:sectPr>
+      <w:headerReference w:type="default" r:id="rIdHeader1"/>
+      <w:footerReference w:type="default" r:id="rIdFooter1"/>
+      <w:pgSz w:w="12240" w:h="15840"/>
+      <w:pgMar w:top="1008" w:right="1080" w:bottom="1080" w:left="1080" w:header="720" w:footer="720" w:gutter="0"/>
+      <w:cols w:space="720"/>
+      <w:docGrid w:linePitch="360"/>
+    </w:sectPr>
+  </w:body>
+</w:document>
