@@ -32,24 +32,12 @@ export interface TierThresholds {
   minimal: number;
 }
 
-export interface ExportOptions {
-  includeSummary: boolean;
-  includeVisualization: boolean;
-  includeComparison: boolean;
-  includeMedicationTable: boolean;
-  includeDrugImpactCards: boolean;
-  includeInterpretation: boolean;
-  includeModelDetails: boolean;
-  includeAuditLog: boolean;
-}
-
 export interface Settings {
   themeMode: ThemeMode;
   densityMode: DensityMode;
   tierThresholds: TierThresholds;
   interpretationVerbosity: InterpretationVerbosity;
   defaultCardExpansion: DefaultCardExpansion;
-  exportOptions: ExportOptions;
 }
 
 // ── Defaults ──────────────────────────────────────────────────────────────────
@@ -67,17 +55,6 @@ export const DEFAULT_SETTINGS: Settings = {
 
   interpretationVerbosity: 'standard',
   defaultCardExpansion:    'severeAndModerate',
-
-  exportOptions: {
-    includeSummary:          true,
-    includeVisualization:    true,
-    includeComparison:       true,
-    includeMedicationTable:  true,
-    includeDrugImpactCards:  true,
-    includeInterpretation:   true,
-    includeModelDetails:     false,
-    includeAuditLog:         false,
-  },
 };
 
 // ── Display-layer tier classification ────────────────────────────────────────

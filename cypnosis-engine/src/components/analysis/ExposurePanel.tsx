@@ -7,6 +7,7 @@ import { ENGINE_TIER_TO_EXPOSURE_TIER, EXPOSURE_TIER_STYLES } from '../charts/ti
 import { maxSeverity } from '../../engine/pk/severity';
 import { type DrugResult } from '../../utils/computeDefaultExpansion';
 import { DrugImpactSection } from '../results/DrugImpactSection';
+import { DoseComparisonExport, type DoseComparisonEntry } from '../results/DoseComparisonExport';
 import { useSettings } from '../../context/SettingsContext';
 import { classifyDisplayTier } from '../../utils/defaultSettings';
 import type { InterpretationVerbosity, TierThresholds } from '../../utils/defaultSettings';
@@ -158,6 +159,22 @@ function mapToDrugResults(
       managementConsideration,
     };
   });
+}
+
+// ── Map ExposureResult[] → DoseComparisonEntry[] ─────────────────────────────
+// Only includes drugs where the user entered a dose AND a dose-equivalent was computed.
+// Does not recompute any values — formats already-calculated engine output only.
+
+function mapToDoseComparisonEntries(results: ExposureResult[]): DoseComparisonEntry[] {
+  return results
+    .filter(r => r.inputDose !== undefined && r.adjustedDoseEquivalent !== undefined)
+    .map(r => ({
+      name: r.displayName,
+      prescribedDose: r.inputDose!,
+      exposureEquivalentDose: r.adjustedDoseEquivalent!,
+      aucRatio: r.aucRatio,
+      percentChange: r.exposureChangePct,
+    }));
 }
 
 // ── Block 3: Exposure Shift Comparison ───────────────────────────────────────
@@ -443,6 +460,49 @@ function ExposureCard({ result }: { result: ExposureResult }) {
         </div>
       )}
 
+      {/* Phenoconversion alerts */}
+      {result.phenoconversionAlerts && result.phenoconversionAlerts.length > 0 && (
+        <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          {result.phenoconversionAlerts.map((alert, i) => (
+            <div
+              key={i}
+              style={{
+                padding: '10px 12px',
+                background: 'rgba(248, 81, 73, 0.07)',
+                border: '1px solid rgba(248, 81, 73, 0.28)',
+                borderRadius: '6px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '5px' }}>
+                <span style={{
+                  fontSize: '10px',
+                  fontWeight: 700,
+                  color: 'var(--tier-high)',
+                  letterSpacing: '0.05em',
+                  textTransform: 'uppercase',
+                }}>
+                  Phenoconversion Alert
+                </span>
+                <span style={{
+                  fontSize: '9px',
+                  fontFamily: 'var(--font-mono)',
+                  color: 'var(--tier-high)',
+                  background: 'rgba(248, 81, 73, 0.1)',
+                  border: '1px solid rgba(248, 81, 73, 0.2)',
+                  borderRadius: '3px',
+                  padding: '1px 5px',
+                }}>
+                  {alert.pathway}
+                </span>
+              </div>
+              <p style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.55, margin: 0 }}>
+                {alert.mechanismNote}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Smoking intrinsic modifier */}
       {result.smokingModifier && result.smokingModifier.affectedPathways.length > 0 && (
         <div style={{ marginTop: '10px', padding: '8px 12px', background: 'rgba(210, 153, 34, 0.07)', border: '1px solid rgba(210, 153, 34, 0.22)', borderRadius: '6px', display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
@@ -504,6 +564,7 @@ export function ExposurePanel({ results }: Props) {
   );
 
   const drugResults = mapToDrugResults(results, displayNameById, settings.tierThresholds);
+  const doseComparisonEntries = mapToDoseComparisonEntries(results);
 
   // Stable key per result set — changes on new computation, stable during user toggles
   const computationKey = results
@@ -548,6 +609,11 @@ export function ExposurePanel({ results }: Props) {
           computationKey={computationKey}
           expansionPreference={settings.defaultCardExpansion}
         />
+
+        {/* Dose Comparison for Chart Documentation — export utility, UI layer only */}
+        {doseComparisonEntries.length > 0 && (
+          <DoseComparisonExport entries={doseComparisonEntries} />
+        )}
 
         {/* Block 5: Exposure Shift Interpretation */}
         <ExposureShiftInterpretation tier={overallTier} verbosity={settings.interpretationVerbosity} />

@@ -89,7 +89,7 @@ function AppInner() {
           {result && (
             <div>
               <SummaryHeader result={result} />
-              <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: 'var(--density-section-gap)' }}>
                 <ExposurePanel results={result.exposure} />
                 <ComplexityPanel result={result.complexity} />
                 <STRiCPanel result={result.stric} />

@@ -38,12 +38,17 @@ const COMPLEXITY_BANDS: Record<SeverityTier, string> = {
 /**
  * Main Interaction Complexity Index computation.
  *
- * @param drugs         All drug cards in the regimen
- * @param smokingActive True when patient has active combustible tobacco use
+ * @param drugs                All drug cards in the regimen
+ * @param smokingActive        True when patient has active combustible tobacco use
+ * @param pgxDDIStackingCount  Victim×pathway pairs where PGx reduced-function
+ *                             phenotype co-occurs with DDI inhibition on that pathway.
+ *                             PGx alone does NOT increase complexity — only stacking
+ *                             interactions raise structural fragility.
  */
 export function computeComplexityIndex(
   drugs: DrugCard[],
-  smokingActive = false
+  smokingActive = false,
+  pgxDDIStackingCount = 0
 ): ComplexityResult {
   const edges: InteractionEdge[] = [];
   const pathwaysInvolved = new Set<MetabolicPathway>();
@@ -109,7 +114,8 @@ export function computeComplexityIndex(
     conflictedPathways.size,
     highFmVictimCount,
     drugs.length,
-    smokingCYP1A2ModifierCount
+    smokingCYP1A2ModifierCount,
+    pgxDDIStackingCount
   );
 
   const overallTier = classifyComplexityScore(score);
@@ -121,7 +127,8 @@ export function computeComplexityIndex(
     stackingDepth,
     highFmVictimCount,
     drugs,
-    smokingCYP1A2ModifierCount
+    smokingCYP1A2ModifierCount,
+    pgxDDIStackingCount
   );
 
   return {
@@ -184,7 +191,8 @@ function computeScore(
   conflictCount: number,
   highFmVictims: number,
   drugCount: number,
-  smokingCYP1A2ModifierCount = 0
+  smokingCYP1A2ModifierCount = 0,
+  pgxDDIStackingCount = 0
 ): number {
   // Weighted structural score (0–100)
   let score = 0;
@@ -207,10 +215,13 @@ function computeScore(
   score += Math.min(10, highFmVictims * 5);
 
   // Smoking structural modifier: +5 per CYP1A2-dependent drug (fm ≥ 0.3)
-  // Each qualifies as +1 structural modifier per specification.
-  // Reflects elevated fragility when CYP1A2 induction intersects with
-  // potential inhibitor co-prescription.
   score += Math.min(10, smokingCYP1A2ModifierCount * 5);
+
+  // PGx + DDI stacking structural modifier.
+  // Per spec: PGx alone does NOT increase complexity. Only PGx + DDI stacking
+  // (reduced-function genotype on the same pathway as a DDI inhibitor for a
+  // high-fm victim) elevates structural fragility. +3 per stacking pair.
+  score += Math.min(10, pgxDDIStackingCount * 3);
 
   return Math.min(100, Math.round(score));
 }
@@ -221,7 +232,8 @@ function generateStructuralNotes(
   stackingDepth: number,
   highFmVictims: number,
   drugs: DrugCard[],
-  smokingCYP1A2ModifierCount = 0
+  smokingCYP1A2ModifierCount = 0,
+  pgxDDIStackingCount = 0
 ): string[] {
   const notes: string[] = [];
 
@@ -262,10 +274,18 @@ function generateStructuralNotes(
     );
   }
 
-  if (edges.length === 0 && smokingCYP1A2ModifierCount === 0) {
+  if (pgxDDIStackingCount > 0) {
+    notes.push(
+      `PGx + DDI stacking detected on ${pgxDDIStackingCount} high-fm victim pathway(s): ` +
+      `reduced-function genotype and pharmacologic inhibition co-occur at the same clearance pathway. ` +
+      `Structural fragility is elevated. Phenoconversion alert(s) generated per affected drug.`
+    );
+  }
+
+  if (edges.length === 0 && smokingCYP1A2ModifierCount === 0 && pgxDDIStackingCount === 0) {
     notes.push('No meaningful metabolic interaction structure detected at modeled fm thresholds.');
   } else if (edges.length === 0) {
-    notes.push('No DDI-mediated interaction edges detected. Smoking intrinsic modifier is the sole structural contributor.');
+    notes.push('No DDI-mediated interaction edges detected. Intrinsic modifier(s) are the sole structural contributor.');
   }
 
   return notes;

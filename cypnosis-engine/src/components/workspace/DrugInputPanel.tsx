@@ -30,6 +30,12 @@ import {
   newPresetId,
   type RegimenPreset,
 } from '../../utils/presetsStorage';
+import {
+  GenotypePGxPanel,
+  pgxPanelStateToProfile,
+  DEFAULT_PGX_STATE,
+  type PGxPanelState,
+} from './GenotypePGxPanel';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -188,6 +194,12 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
   const [hepaticImpairment, setHepaticImpairment] = useState<'' | 'mild' | 'moderate' | 'severe'>('');
   const [renalImpairment, setRenalImpairment] = useState<'' | 'mild' | 'moderate' | 'severe' | 'esrd'>('');
 
+  // ── PGx state ─────────────────────────────────────────────────────────────
+  const [pgxState, setPgxState] = useState<PGxPanelState>(DEFAULT_PGX_STATE);
+  const handlePgxChange = useCallback((patch: Partial<PGxPanelState>) => {
+    setPgxState(prev => ({ ...prev, ...patch }));
+  }, []);
+
   // ── Preset state ───────────────────────────────────────────────────────────
   const [presets, setPresets] = useState<RegimenPreset[]>(() => loadPresets());
   const [presetDropdownOpen, setPresetDropdownOpen] = useState(false);
@@ -307,6 +319,9 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
       smokingStatus: smoking ? 'current' : 'never',
       hepaticImpairment: hepaticImpairment || undefined,
       renalImpairment: renalImpairment || undefined,
+      pgxEnabled: pgxState.enabled,
+      pgxProfile: pgxState.enabled ? pgxPanelStateToProfile(pgxState) : undefined,
+      abcb1Phenotype: pgxState.enabled ? pgxState.abcb1 : undefined,
     };
     onAnalyze(inputs, patientContext);
   };
@@ -319,6 +334,7 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
       setSmoking(false);
       setHepaticImpairment('');
       setRenalImpairment('');
+      setPgxState(DEFAULT_PGX_STATE);
     }
     setShowClearModal(false);
     setClearAlsoContext(false);
@@ -959,6 +975,11 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
           </div>
         </section>
 
+        {/* ══ GENOTYPE MODIFIER ════════════════════════════════════════════════ */}
+        <section>
+          <GenotypePGxPanel state={pgxState} onChange={handlePgxChange} />
+        </section>
+
         {/* ══ STEP 2 — PATIENT CONTEXT ════════════════════════════════════════ */}
         <section>
           <StepLabel step={2} title="Patient Context" />
@@ -1160,6 +1181,7 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
               >
                 {validRows.length} Medication{validRows.length !== 1 ? 's' : ''}
                 {smoking ? ' · Smoking Active' : ''}
+                {pgxState.enabled ? ' · PGx Active' : ''}
                 {hepaticImpairment
                   ? ` · Hepatic ${hepaticImpairment.charAt(0).toUpperCase() + hepaticImpairment.slice(1)}`
                   : ''}

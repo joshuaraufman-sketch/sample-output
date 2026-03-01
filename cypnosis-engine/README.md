@@ -1,73 +1,124 @@
-# React + TypeScript + Vite
+# CYPnosis Engine
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Mechanistic PK/PD drug interaction modeling engine built with React + TypeScript + Vite.
 
-Currently, two official plugins are available:
+Engine version: **2.1.0** · Framework identifier: `CYPnosis-MBM-2.1`
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+> **Scope limitation:** All outputs are investigational. No output constitutes a
+> clinical recommendation, therapeutic guidance, or outcome prediction.
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Development
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev        # Development server — http://localhost:5173
+npm run build      # Production build (TypeScript + Vite)
+npm test           # Unit tests (Vitest)
+npm run lint       # ESLint
+npm run preview    # Preview production build locally
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Project Structure
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 ```
+src/
+├── components/
+│   ├── analysis/       # Output panels: Exposure, Complexity, STRiC, QT, ACB, Summary
+│   ├── charts/         # Exposure bar and dose-comparison charts
+│   ├── layout/         # Top bar composable components (Brand, Settings, Status…)
+│   ├── results/        # Drug-level impact cards and export panel
+│   ├── settings/       # Settings panel and threshold controls
+│   ├── shared/         # Reusable primitives: CollapsibleSection, MetricCard, SeverityBadge
+│   └── workspace/      # Drug input panel, PGx panel, bulk import, modals
+├── context/
+│   └── SettingsContext.tsx   # App-wide settings (tier thresholds, preferences)
+├── data/
+│   └── drugs/               # Drug registry partitioned by therapeutic category
+│       ├── antidepressants.ts
+│       ├── antipsychotics.ts
+│       ├── primarycare.ts
+│       ├── misc.ts
+│       └── index.ts         # Merged DRUG_REGISTRY export
+├── engine/                  # PK/PD modeling core
+│   ├── pk/
+│   │   ├── clearance.ts         # fm-based CL reconstruction (DDI + PGx + smoking)
+│   │   ├── combineModifiers.ts  # Monotonic inhibitor stacking
+│   │   ├── intrinsicModifier.ts # Smoking induction layer (M_smoke)
+│   │   ├── montecarlo.ts        # Parameter uncertainty simulation
+│   │   ├── severity.ts          # AUC ratio → severity tier mapping
+│   │   └── pgx/
+│   │       ├── resolve.ts           # PGx phenotype → pathway multiplier
+│   │       ├── phenoconversion.ts   # Drug-specific phenoconversion overrides
+│   │       └── schema.ts            # PGx type definitions
+│   ├── pd/
+│   │   ├── anticholinergic.ts   # ACB (Anticholinergic Burden) model
+│   │   ├── qt.ts                # QT prolongation potential model
+│   │   └── stric.ts             # STRiC serotonergic mechanism model
+│   ├── complexity/
+│   │   └── index.ts             # Interaction Complexity Index (0–100)
+│   ├── validators/
+│   │   └── guards.ts            # Input guards and constraint enforcement
+│   ├── types.ts                 # All shared type definitions
+│   └── index.ts                 # runAnalysis() — top-level engine entry point
+├── lib/
+│   └── parsing/                 # Medication text → DrugInput parsing
+│       ├── medicationParser.ts
+│       ├── fuzzyMatch.ts
+│       └── stringNormalization.ts
+└── utils/
+    ├── computeDefaultExpansion.ts
+    ├── defaultSettings.ts
+    └── presetsStorage.ts        # LocalStorage preset persistence
+```
+
+---
+
+## Engine Architecture
+
+### Core Clearance Equation
+
+For a victim drug `i` with metabolic pathways `k`:
+
+```
+CL_ratio_i  = Σ_k [ fm_i,k × Adj_i,k ] + fm_non-metabolic
+AUC_ratio_i = 1 / CL_ratio_i
+
+Adj_i,k = M_regimen(k) × M_PGx(k) × M_smoke(k)
+```
+
+| Modifier | Layer | Source |
+|---|---|---|
+| `M_regimen(k)` | DDI | Co-medication inhibitors / inducers |
+| `M_PGx(k)` | Genotype | CYP phenotype (UM / RM / NM / IM / PM) |
+| `M_smoke(k)` | Environment | PAH-mediated induction (combustible tobacco) |
+
+### Stability Constraints
+
+All guardrails are enforced deterministically — the engine throws
+`EngineConstraintError` rather than silently producing invalid output.
+
+- `fm` sum per drug ≤ 1.0 (validated at load time)
+- `CL_ratio > 0` at all times (non-metabolic fm floor preserved)
+- `AUC_ratio` bounded by `clampAUCRatio()` (default cap 10×)
+- Monotonic inhibitor stacking via `enforceMonotonicStacking()`
+- Induction–inhibition conflicts flagged; inhibition modeled as dominant
+
+### Monte Carlo
+
+Parameter uncertainty simulation uses a seeded Mulberry32 PRNG (seed = 42) with
+truncated normal sampling — fm CV = 15%, perpetrator fm CV = 7.5%. Smoking
+multipliers are treated as fixed point estimates. Stability passes when < 1% of
+iterations produce boundary violations.
+
+---
+
+## Documentation
+
+Full engine specification, worked examples, and guardrail details:
+[`docs/CYPnosis_PK_Modeling_Framework.md`](docs/CYPnosis_PK_Modeling_Framework.md)
+
+Release history: [`CHANGELOG.md`](CHANGELOG.md)
