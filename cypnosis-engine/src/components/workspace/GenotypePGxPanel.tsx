@@ -214,9 +214,10 @@ interface Props {
 }
 
 export function GenotypePGxPanel({ state, onChange }: Props) {
-  const disabled = !state.enabled;
+  const isOpen = state.enabled;
+  const disabled = !isOpen;
 
-  const anyModified = !disabled && (
+  const anyModified = isOpen && (
     state.cyp2d6 !== 'not_genotyped' ||
     state.cyp2c19 !== 'not_genotyped' ||
     state.cyp1a2 !== 'not_genotyped' ||
@@ -233,40 +234,58 @@ export function GenotypePGxPanel({ state, onChange }: Props) {
       overflow: 'hidden',
       background: 'var(--surface-raised)',
     }}>
-      {/* Header */}
+      {/* Header — clicking the toggle expands/collapses the panel */}
       <div style={{
         padding: '12px 16px',
-        borderBottom: '1px solid var(--border-subtle)',
+        borderBottom: isOpen ? '1px solid var(--border-subtle)' : 'none',
         display: 'flex',
-        alignItems: 'flex-start',
+        alignItems: 'center',
         justifyContent: 'space-between',
         gap: '12px',
       }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{
-            fontSize: '12px',
-            fontWeight: 700,
-            color: 'var(--text-primary)',
-            letterSpacing: '0.01em',
-            marginBottom: '2px',
-          }}>
-            Genotype Modifier
-            <span style={{
-              marginLeft: '6px',
-              fontSize: '9px',
-              fontWeight: 600,
+        {/* Chevron + title area */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: 0 }}>
+          <span
+            aria-hidden="true"
+            style={{
+              fontSize: '10px',
               color: 'var(--text-muted)',
-              background: 'var(--surface-overlay)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: '3px',
-              padding: '1px 5px',
-              verticalAlign: 'middle',
+              transition: 'transform 0.2s',
+              transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
+              display: 'inline-block',
+              lineHeight: 1,
+              flexShrink: 0,
+            }}
+          >
+            ▶
+          </span>
+          <div style={{ minWidth: 0 }}>
+            <div style={{
+              fontSize: '12px',
+              fontWeight: 700,
+              color: 'var(--text-primary)',
+              letterSpacing: '0.01em',
             }}>
-              Optional
-            </span>
-          </div>
-          <div style={{ fontSize: '10px', color: 'var(--text-muted)', lineHeight: 1.4 }}>
-            Baseline metabolic adjustments based on pharmacogenotype.
+              Genotype Modifier
+              <span style={{
+                marginLeft: '6px',
+                fontSize: '9px',
+                fontWeight: 600,
+                color: 'var(--text-muted)',
+                background: 'var(--surface-overlay)',
+                border: '1px solid var(--border-subtle)',
+                borderRadius: '3px',
+                padding: '1px 5px',
+                verticalAlign: 'middle',
+              }}>
+                Optional
+              </span>
+            </div>
+            {!isOpen && (
+              <div style={{ fontSize: '10px', color: 'var(--text-muted)', lineHeight: 1.4, marginTop: '2px' }}>
+                Baseline metabolic adjustments based on pharmacogenotype.
+              </div>
+            )}
           </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px', flexShrink: 0 }}>
@@ -281,16 +300,9 @@ export function GenotypePGxPanel({ state, onChange }: Props) {
         </div>
       </div>
 
-      {/* Body */}
+      {/* Body — only rendered when the toggle is on */}
+      {isOpen && (
       <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-
-        {/* Disabled notice */}
-        {disabled && (
-          <p style={{ fontSize: '10px', color: 'var(--text-muted)', lineHeight: 1.5, margin: 0 }}>
-            Enable to apply intrinsic pathway activity modifiers based on patient pharmacogenotype.
-            When disabled, all modifiers default to neutral (Normal Metabolizer activity).
-          </p>
-        )}
 
         {/* Metabolic Enzymes */}
         <div>
@@ -470,6 +482,7 @@ export function GenotypePGxPanel({ state, onChange }: Props) {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

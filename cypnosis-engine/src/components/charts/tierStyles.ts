@@ -34,36 +34,36 @@ export interface TierStyle {
 
 export const EXPOSURE_TIER_STYLES: Record<ExposureTier, TierStyle> = {
   none: {
-    bar:    '#2dd4bf',                       // teal-400
-    text:   '#2dd4bf',
+    bar:    'var(--exp-none-bar)',           // teal — theme-aware
+    text:   'var(--exp-none-text)',
     border: '#0d9488',                       // teal-600
     bg:     'rgba(45, 212, 191, 0.08)',
     label:  'None',
   },
   minimal: {
-    bar:    '#4ade80',                       // green-400
-    text:   '#4ade80',
+    bar:    'var(--exp-minimal-bar)',        // green — theme-aware
+    text:   'var(--exp-minimal-text)',
     border: '#16a34a',                       // green-600
     bg:     'rgba(74, 222, 128, 0.08)',
     label:  'Minimal',
   },
   mild: {
-    bar:    '#fbbf24',                       // amber-400
-    text:   '#fbbf24',
+    bar:    'var(--exp-mild-bar)',           // amber — theme-aware
+    text:   'var(--exp-mild-text)',
     border: '#d97706',                       // amber-600
     bg:     'rgba(251, 191, 36, 0.08)',
     label:  'Mild',
   },
   moderate: {
-    bar:    '#f97316',                       // orange-400
-    text:   '#f97316',
+    bar:    'var(--exp-moderate-bar)',       // orange — theme-aware
+    text:   'var(--exp-moderate-text)',
     border: '#ea580c',                       // orange-600
     bg:     'rgba(249, 115, 22, 0.08)',
     label:  'Moderate',
   },
   severe: {
-    bar:    '#f87171',                       // red-400
-    text:   '#f87171',
+    bar:    'var(--exp-severe-bar)',         // red — theme-aware
+    text:   'var(--exp-severe-text)',
     border: '#dc2626',                       // red-600
     bg:     'rgba(248, 113, 113, 0.08)',
     label:  'Severe',

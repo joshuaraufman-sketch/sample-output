@@ -647,7 +647,7 @@ export function DrugInputPanel({ onAnalyze, isLoading }: Props) {
               <div
                 key={row.id}
                 style={{
-                  background: 'rgba(15, 23, 42, 0.40)',
+                  background: 'var(--surface-card)',
                   border: '1px solid var(--border-subtle)',
                   borderRadius: '8px',
                   padding: '10px 12px',

@@ -45,6 +45,18 @@
   /* Font */
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'SF Mono', 'Fira Code', 'Consolas', 'Courier New', monospace;
+
+  /* Exposure tier bar/text colors — dark mode defaults */
+  --exp-none-bar:      #2dd4bf;
+  --exp-none-text:     #2dd4bf;
+  --exp-minimal-bar:   #4ade80;
+  --exp-minimal-text:  #4ade80;
+  --exp-mild-bar:      #fbbf24;
+  --exp-mild-text:     #fbbf24;
+  --exp-moderate-bar:  #f97316;
+  --exp-moderate-text: #f97316;
+  --exp-severe-bar:    #f87171;
+  --exp-severe-text:   #f87171;
 }
 
 *, *::before, *::after {
@@ -91,45 +103,60 @@ a:hover { text-decoration: underline; }
 /* ── Light theme overrides ───────────────────────────────────────────────────
    Applied when SettingsContext sets data-theme="light" on <html>.
    All density vars and font vars are inherited from :root unchanged.
-   Severity tier colours are adjusted for light-background contrast.
 ─────────────────────────────────────────────────────────────────────────── */
 [data-theme="light"] {
-  --surface-base:    #f6f8fa;
-  --surface-raised:  #ffffff;
-  --surface-card:    #ffffff;
-  --surface-overlay: #f6f8fa;
+  /* ── Surfaces ── */
+  --surface-base:    #ffffff;      /* Page background — pure white           */
+  --surface-raised:  #F1F5F9;     /* Sidebar, topbar — slate-100            */
+  --surface-card:    #F8FAFC;     /* Cards, panels — slate-50               */
+  --surface-overlay: #E5E7EB;     /* Tracks, hover overlays — gray-200      */
 
-  --border-subtle:   #d0d7de;
-  --border-default:  #d0d7de;
-  --border-strong:   #8c959f;
+  /* ── Borders ── */
+  --border-subtle:   #E5E7EB;     /* Card / section borders — gray-200      */
+  --border-default:  #E5E7EB;
+  --border-strong:   #CBD5E1;     /* Inputs, dropdowns — slate-300          */
 
-  --text-primary:    #1f2328;
-  --text-secondary:  #57606a;
-  --text-muted:      #8c959f;
+  /* ── Text ── */
+  --text-primary:    #0F172A;     /* Near-black — headings, key numbers     */
+  --text-secondary:  #64748B;     /* Explanatory / secondary content        */
+  --text-muted:      #9CA3AF;     /* Labels, captions, inactive controls    */
   --text-inverse:    #ffffff;
 
-  --accent:         #0969da;
-  --accent-dim:     #0550ae;
-  --accent-glow:    rgba(9, 105, 218, 0.10);
+  /* ── Structural accent — indigo/slate (not teal) ── */
+  --accent:         #2E4A7D;      /* Section titles, toggles, focus rings   */
+  --accent-dim:     #1E3A8A;
+  --accent-glow:    rgba(46, 74, 125, 0.10);
 
-  /* Severity tier colours — darkened for light-background legibility */
-  --tier-minimal:   #57606a;
+  /* ── Severity tier colors — light-background contrast ── */
+  --tier-minimal:   #155E75;      /* Cyan-900 — MINIMAL pill text           */
   --tier-mild:      #0550ae;
   --tier-moderate:  #9a6700;
-  --tier-high:      #cf222e;
+  --tier-high:      #B91C1C;      /* Latent risk red — high exposure/warnings */
   --tier-critical:  #a40e26;
 
-  --tier-minimal-bg:   rgba(87, 96, 106, 0.08);
+  --tier-minimal-bg:   #ECFEFF;            /* Cyan-50                        */
   --tier-mild-bg:      rgba(5, 80, 174, 0.08);
   --tier-moderate-bg:  rgba(154, 103, 0, 0.08);
-  --tier-high-bg:      rgba(207, 34, 46, 0.08);
+  --tier-high-bg:      rgba(185, 28, 28, 0.08);
   --tier-critical-bg:  rgba(164, 14, 38, 0.10);
 
-  --tier-minimal-border:   #d0d7de;
+  --tier-minimal-border:   #67E8F9;        /* Cyan-300                       */
   --tier-mild-border:      #0550ae;
   --tier-moderate-border:  #9a6700;
-  --tier-high-border:      #cf222e;
+  --tier-high-border:      #B91C1C;
   --tier-critical-border:  #a40e26;
+
+  /* ── Exposure tier bar/text colors — deeper tones for light backgrounds ── */
+  --exp-none-bar:      #0D9488;   /* Deep teal — primary exposure signal    */
+  --exp-none-text:     #0F766E;
+  --exp-minimal-bar:   #16a34a;   /* Green-600                              */
+  --exp-minimal-text:  #15803d;
+  --exp-mild-bar:      #b45309;   /* Amber-700                              */
+  --exp-mild-text:     #92400e;
+  --exp-moderate-bar:  #c2410c;   /* Orange-700                             */
+  --exp-moderate-text: #9a3412;
+  --exp-severe-bar:    #dc2626;   /* Red-600                                */
+  --exp-severe-text:   #b91c1c;
 }
 
 /* Settings panel slide-in animation */
