@@ -10,6 +10,7 @@ import { ANTIDEPRESSANTS } from './antidepressants';
 import { ANTIPSYCHOTICS } from './antipsychotics';
 import { MISC_DRUGS } from './misc';
 import { PRIMARY_CARE_DRUGS } from './primarycare';
+import { NEW_DRUGS } from './newdrugs';
 
 // ─── Master Registry ──────────────────────────────────────────────────────────
 
@@ -18,6 +19,7 @@ export const DRUG_REGISTRY: Record<string, DrugCard> = {
   ...ANTIPSYCHOTICS,
   ...MISC_DRUGS,
   ...PRIMARY_CARE_DRUGS,
+  ...NEW_DRUGS,
 };
 
 // ─── Alias Map ────────────────────────────────────────────────────────────────
