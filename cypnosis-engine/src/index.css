@@ -16,6 +16,7 @@
   --text-primary:    #e6edf3;
   --text-secondary:  #8b949e;
   --text-muted:      #6e7681;
+  --text-disabled:   #484f58;
   --text-inverse:    #0d1117;
 
   /* Accent — single clinical teal/blue */
@@ -57,6 +58,50 @@
   --exp-moderate-text: #f97316;
   --exp-severe-bar:    #f87171;
   --exp-severe-text:   #f87171;
+
+  /* Hero Panel — dark defaults */
+  --hero-bg:        #161b22;
+  --hero-text:      #e6edf3;
+  --hero-accent:    #d29922;
+
+  /* Card */
+  --card-shadow:    0 1px 2px rgba(0, 0, 0, 0.25);
+
+  /* Sidebar active state — dark defaults */
+  --sidebar-active-bg:     rgba(31, 111, 235, 0.10);
+  --sidebar-active-text:   #58a6ff;
+  --sidebar-active-border: #58a6ff;
+
+  /* Buttons — dark defaults */
+  --button-primary-bg:       #388bfd;
+  --button-primary-text:     #ffffff;
+  --button-primary-hover:    #1f6feb;
+  --button-secondary-bg:     #21262d;
+  --button-secondary-border: #30363d;
+  --button-secondary-text:   #e6edf3;
+
+  /* Data Visualization — dark defaults */
+  --viz-track:              #21262d;
+  --viz-baseline:           #30363d;
+  --viz-modeled-safe:       #2dd4bf;
+  --viz-modeled-warning:    #d29922;
+  --viz-modeled-high:       #f97316;
+  --viz-modeled-critical:   #f85149;
+
+  /* Focus / Accessibility */
+  --focus-ring: 0 0 0 3px rgba(88, 166, 255, 0.35);
+
+  /* Border Radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  /* Spacing */
+  --space-xs:  4px;
+  --space-sm:  8px;
+  --space-md:  16px;
+  --space-lg:  24px;
+  --space-xl:  32px;
 }
 
 *, *::before, *::after {
@@ -105,58 +150,155 @@ a:hover { text-decoration: underline; }
    All density vars and font vars are inherited from :root unchanged.
 ─────────────────────────────────────────────────────────────────────────── */
 [data-theme="light"] {
-  /* ── Surfaces ── */
-  --surface-base:    #ffffff;      /* Page background — pure white           */
-  --surface-raised:  #F1F5F9;     /* Sidebar, topbar — slate-100            */
-  --surface-card:    #F8FAFC;     /* Cards, panels — slate-50               */
-  --surface-overlay: #E5E7EB;     /* Tracks, hover overlays — gray-200      */
+
+  /* ══════════════════════════════════════════════════════
+     PRIMITIVE TOKENS — clinical palette raw values
+  ══════════════════════════════════════════════════════ */
+
+  /* Core Brand — Navy */
+  --color-navy-900: #1F3A5F;
+  --color-navy-800: #16304D;
+  --color-navy-100: #E8F0F8;
+
+  /* Clinical Green */
+  --color-green-700: #2F6F5E;
+  --color-green-100: #E6F2EF;
+  --color-green-50:  #DFF1EC;
+
+  /* Clinical Amber */
+  --color-amber-700: #C48A00;
+  --color-amber-100: #FFF4D6;
+
+  /* Clinical Orange (High Risk) */
+  --color-orange-700: #DD6B20;
+  --color-orange-100: #FDE8D8;
+
+  /* Clinical Red (Critical) */
+  --color-red-700: #C53030;
+  --color-red-100: #FDE2E2;
+
+  /* Neutral System */
+  --color-gray-900: #1A202C;
+  --color-gray-700: #4A5568;
+  --color-gray-500: #6B7280;
+  --color-gray-400: #A0AEC0;
+  --color-gray-300: #D6DEE6;
+  --color-gray-200: #E5EAF0;
+  --color-gray-100: #EEF2F6;
+  --color-gray-50:  #F7F9FB;
+  --color-white:    #FFFFFF;
+
+  /* ══════════════════════════════════════════════════════
+     SEMANTIC TOKENS — background system
+  ══════════════════════════════════════════════════════ */
+
+  --surface-base:    #F7F9FB;     /* Page background — gray-50              */
+  --surface-raised:  #F1F5F9;     /* Sidebar, topbar                        */
+  --surface-card:    #FFFFFF;     /* Cards, panels — pure white             */
+  --surface-overlay: #E5EAF0;    /* Tracks, hover overlays — gray-200      */
 
   /* ── Borders ── */
-  --border-subtle:   #E5E7EB;     /* Card / section borders — gray-200      */
-  --border-default:  #E5E7EB;
-  --border-strong:   #CBD5E1;     /* Inputs, dropdowns — slate-300          */
+  --border-subtle:   #D6DEE6;    /* Card / section borders — gray-300      */
+  --border-default:  #D6DEE6;
+  --border-strong:   #CBD5E1;    /* Inputs, dropdowns                      */
 
   /* ── Text ── */
-  --text-primary:    #0F172A;     /* Near-black — headings, key numbers     */
-  --text-secondary:  #64748B;     /* Explanatory / secondary content        */
-  --text-muted:      #9CA3AF;     /* Labels, captions, inactive controls    */
-  --text-inverse:    #ffffff;
+  --text-primary:    #1A202C;    /* gray-900 — headings, key numbers       */
+  --text-secondary:  #4A5568;    /* gray-700 — explanatory content         */
+  --text-muted:      #6B7280;    /* gray-500 — labels, captions            */
+  --text-disabled:   #A0AEC0;    /* gray-400 — inactive controls           */
+  --text-inverse:    #FFFFFF;
 
-  /* ── Structural accent — indigo/slate (not teal) ── */
-  --accent:         #2E4A7D;      /* Section titles, toggles, focus rings   */
-  --accent-dim:     #1E3A8A;
-  --accent-glow:    rgba(46, 74, 125, 0.10);
+  /* ── Brand / Accent — Navy ── */
+  --accent:         #1F3A5F;     /* navy-900 — titles, toggles, focus      */
+  --accent-dim:     #16304D;     /* navy-800 — hover state                 */
+  --accent-glow:    rgba(31, 58, 95, 0.10);
 
-  /* ── Severity tier colors — light-background contrast ── */
-  --tier-minimal:   #155E75;      /* Cyan-900 — MINIMAL pill text           */
-  --tier-mild:      #0550ae;
-  --tier-moderate:  #9a6700;
-  --tier-high:      #B91C1C;      /* Latent risk red — high exposure/warnings */
-  --tier-critical:  #a40e26;
+  /* ══════════════════════════════════════════════════════
+     HERO EXPOSURE PANEL
+  ══════════════════════════════════════════════════════ */
 
-  --tier-minimal-bg:   #ECFEFF;            /* Cyan-50                        */
-  --tier-mild-bg:      rgba(5, 80, 174, 0.08);
-  --tier-moderate-bg:  rgba(154, 103, 0, 0.08);
-  --tier-high-bg:      rgba(185, 28, 28, 0.08);
-  --tier-critical-bg:  rgba(164, 14, 38, 0.10);
+  --hero-bg:        #1F3A5F;     /* Navy — authoritative anchor            */
+  --hero-text:      #FFFFFF;
+  --hero-accent:    #C48A00;     /* Amber — accent number / badge          */
 
-  --tier-minimal-border:   #67E8F9;        /* Cyan-300                       */
-  --tier-mild-border:      #0550ae;
-  --tier-moderate-border:  #9a6700;
-  --tier-high-border:      #B91C1C;
-  --tier-critical-border:  #a40e26;
+  /* ══════════════════════════════════════════════════════
+     CARD
+  ══════════════════════════════════════════════════════ */
 
-  /* ── Exposure tier bar/text colors — deeper tones for light backgrounds ── */
-  --exp-none-bar:      #0D9488;   /* Deep teal — primary exposure signal    */
-  --exp-none-text:     #0F766E;
-  --exp-minimal-bar:   #16a34a;   /* Green-600                              */
-  --exp-minimal-text:  #15803d;
-  --exp-mild-bar:      #b45309;   /* Amber-700                              */
-  --exp-mild-text:     #92400e;
-  --exp-moderate-bar:  #c2410c;   /* Orange-700                             */
-  --exp-moderate-text: #9a3412;
-  --exp-severe-bar:    #dc2626;   /* Red-600                                */
-  --exp-severe-text:   #b91c1c;
+  --card-shadow:    0 1px 2px rgba(0, 0, 0, 0.04);
+
+  /* ══════════════════════════════════════════════════════
+     SIDEBAR ACTIVE STATE
+  ══════════════════════════════════════════════════════ */
+
+  --sidebar-active-bg:     #DCE6F2;
+  --sidebar-active-text:   #1F3A5F;
+  --sidebar-active-border: #1F3A5F;
+
+  /* ══════════════════════════════════════════════════════
+     BUTTONS
+  ══════════════════════════════════════════════════════ */
+
+  --button-primary-bg:       #1F3A5F;
+  --button-primary-text:     #FFFFFF;
+  --button-primary-hover:    #16304D;
+  --button-secondary-bg:     #FFFFFF;
+  --button-secondary-border: #D6DEE6;
+  --button-secondary-text:   #1A202C;
+
+  /* ══════════════════════════════════════════════════════
+     TIER BADGE SYSTEM
+  ══════════════════════════════════════════════════════ */
+
+  --tier-minimal:          #1F4F43;
+  --tier-minimal-bg:       #E6F2EF;
+  --tier-minimal-border:   #2F6F5E;
+
+  --tier-mild:             #1F3A5F;
+  --tier-mild-bg:          #E6EEF8;
+  --tier-mild-border:      #2B6CB0;
+
+  --tier-moderate:         #7A5A00;
+  --tier-moderate-bg:      #FFF4D6;
+  --tier-moderate-border:  #C48A00;
+
+  --tier-high:             #9C4221;
+  --tier-high-bg:          #FDE8D8;
+  --tier-high-border:      #DD6B20;
+
+  --tier-critical:         #7B1E1E;
+  --tier-critical-bg:      #FDE2E2;
+  --tier-critical-border:  #C53030;
+
+  /* ══════════════════════════════════════════════════════
+     DATA VISUALIZATION
+  ══════════════════════════════════════════════════════ */
+
+  --viz-track:              #E5EAF0;   /* Bar track background               */
+  --viz-baseline:           #CBD5E1;   /* Baseline fill — neutral gray       */
+  --viz-modeled-safe:       #2F6F5E;   /* Modeled — safe/minimal             */
+  --viz-modeled-warning:    #C48A00;   /* Modeled — moderate warning         */
+  --viz-modeled-high:       #DD6B20;   /* Modeled — high risk                */
+  --viz-modeled-critical:   #C53030;   /* Modeled — critical                 */
+
+  /* Exposure tier bar/text colors */
+  --exp-none-bar:      #2F6F5E;
+  --exp-none-text:     #2F6F5E;
+  --exp-minimal-bar:   #2F6F5E;
+  --exp-minimal-text:  #1F4F43;
+  --exp-mild-bar:      #C48A00;
+  --exp-mild-text:     #7A5A00;
+  --exp-moderate-bar:  #DD6B20;
+  --exp-moderate-text: #9C4221;
+  --exp-severe-bar:    #C53030;
+  --exp-severe-text:   #7B1E1E;
+
+  /* ══════════════════════════════════════════════════════
+     FOCUS / ACCESSIBILITY
+  ══════════════════════════════════════════════════════ */
+
+  --focus-ring: 0 0 0 3px rgba(31, 58, 95, 0.35);
 }
 
 /* Settings panel slide-in animation */
